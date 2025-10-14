@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Hospital List View -->
+    <record id="view_hospital_list" model="ir.ui.view">
+        <field name="name">feeding.hospital.list</field>
+        <field name="model">feeding.hospital</field>
+        <field name="arch" type="xml">
+            <list string="Hospitals" create="false" delete="false" edit="false">
+                <field name="hospital_code"/>
+                <field name="hospital_name_en"/>
+                <field name="hospital_name_ar"/>
+                <field name="database_name"/>
+                <field name="created_at"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Hospital Form View -->
+    <record id="view_hospital_form" model="ir.ui.view">
+        <field name="name">feeding.hospital.form</field>
+        <field name="model">feeding.hospital</field>
+        <field name="arch" type="xml">
+            <form string="Hospital" create="false" delete="false" edit="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="hospital_name_en" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="hospital_code"/>
+                            <field name="hospital_name_en"/>
+                        </group>
+                        <group>
+                            <field name="hospital_name_ar"/>
+                            <field name="database_name"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="created_at"/>
+                        </group>
+                        <group>
+                            <field name="updated_at"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Hospital Search View -->
+    <record id="view_hospital_search" model="ir.ui.view">
+        <field name="name">feeding.hospital.search</field>
+        <field name="model">feeding.hospital</field>
+        <field name="arch" type="xml">
+            <search string="Search Hospitals">
+                <field name="hospital_code"/>
+                <field name="hospital_name_en"/>
+                <field name="hospital_name_ar"/>
+                <field name="database_name"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Hospital Action -->
+    <record id="action_hospital" model="ir.actions.act_window">
+        <field name="name">Hospitals</field>
+        <field name="res_model">feeding.hospital</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hospital_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hospitals found
+            </p>
+            <p>
+                Hospitals are loaded from the MSSQL database via PostgreSQL FDW.
+            </p>
+        </field>
+    </record>
+</odoo>

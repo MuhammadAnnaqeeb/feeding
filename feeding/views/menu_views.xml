@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Main Menu -->
+    <menuitem id="menu_feeding_root"
+              name="Feeding"
+              sequence="10"/>
+
+    <!-- Hospitals Menu -->
+    <menuitem id="menu_feeding_hospitals"
+              name="Hospitals"
+              parent="menu_feeding_root"
+              action="action_hospital"
+              sequence="10"/>
+
+    <!-- Fingerprint Logs Menu -->
+    <menuitem id="menu_feeding_fingerprint_logs"
+              name="Fingerprint Logs"
+              parent="menu_feeding_root"
+              action="action_fingerprint_log"
+              sequence="20"/>
+
+    <!-- Configuration Menu -->
+    <menuitem id="menu_feeding_configuration"
+              name="Configuration"
+              parent="menu_feeding_root"
+              sequence="100"/>
+</odoo>
