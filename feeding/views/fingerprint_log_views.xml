@@ -9,7 +9,7 @@
                 <field name="check_time"/>
                 <field name="person_name"/>
                 <field name="badge_number"/>
-                <field name="hospital_code"/>
+                <field name="hospital_id"/>
                 <field name="check_type_display"/>
                 <field name="device_sn"/>
             </list>
@@ -32,7 +32,7 @@
                         <group>
                             <field name="badge_number"/>
                             <field name="person_name"/>
-                            <field name="hospital_code"/>
+                            <field name="hospital_id"/>
                         </group>
                         <group>
                             <field name="check_time"/>
@@ -60,11 +60,15 @@
         <field name="model">feeding.fingerprint.log</field>
         <field name="arch" type="xml">
             <search string="Search Fingerprint Logs">
+                <searchpanel>
+                    <field name="hospital_id" icon="fa-hospital-o" select="multi" string="Hospital"/>
+                </searchpanel>
                 <field name="person_name"/>
                 <field name="badge_number"/>
-                <field name="hospital_code"/>
+                <field name="hospital_id"/>
                 <field name="device_sn"/>
                 <field name="check_type"/>
+                <field name="national_id"/>
             </search>
         </field>
     </record>

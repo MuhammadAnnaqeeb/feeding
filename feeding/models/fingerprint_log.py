@@ -8,7 +8,7 @@ class FingerprintLog(models.Model):
     _table = 'fingerprint_logs'  # Map to PostgreSQL foreign table
     _order = 'check_time desc'
     
-    hospital_code = fields.Char(string='Hospital Code', readonly=True)
+    hospital_id = fields.Many2one('feeding.hospital', string='Hospital Code', readonly=True)
     badge_number = fields.Char(string='Badge Number', readonly=True)
     person_name = fields.Char(string='Person Name', readonly=True)
     check_time = fields.Datetime(string='Check Time', readonly=True)
@@ -16,6 +16,8 @@ class FingerprintLog(models.Model):
     device_sn = fields.Char(string='Device Serial', readonly=True)
     created_at = fields.Datetime(string='Created At', readonly=True)
     updated_at = fields.Datetime(string='Updated At', readonly=True)
+    national_id = fields.Char(string='National ID', readonly=True)
+
     
     # Computed fields
     check_type_display = fields.Char(compute='_compute_check_type_display', string='Type')
