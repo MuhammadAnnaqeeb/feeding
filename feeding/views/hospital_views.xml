@@ -5,28 +5,54 @@
         <field name="name">feeding.hospital.list</field>
         <field name="model">feeding.hospital</field>
         <field name="arch" type="xml">
-            <list string="Hospitals" create="false" delete="false" edit="false">
+            <list string="Hospitals" create="false" delete="false" edit="false" multi_edit="1">
+                <header>
+                    <button name="action_view_filtered_logs_multi" 
+                            string="Show Fingerprint Logs" 
+                            type="object" 
+                            class="btn-primary"
+                            icon="fa-list"/>
+                </header>
                 <field name="hospital_code"/>
                 <field name="hospital_name_en"/>
                 <field name="hospital_name_ar"/>
                 <field name="database_name"/>
+                <field name="fingerprint_log_count" string="Logs Count"/>
                 <field name="created_at"/>
             </list>
         </field>
     </record>
 
-    <!-- Hospital Form View -->
+    <!-- Hospital Form View with Embedded Logs -->
     <record id="view_hospital_form" model="ir.ui.view">
         <field name="name">feeding.hospital.form</field>
         <field name="model">feeding.hospital</field>
         <field name="arch" type="xml">
             <form string="Hospital" create="false" delete="false" edit="false">
+                <header>
+                    <button name="action_view_fingerprint_logs" 
+                            string="View Fingerprint Logs in New Window" 
+                            type="object" 
+                            class="btn-primary"
+                            icon="fa-external-link"/>
+                </header>
                 <sheet>
+                    <!-- Smart Button -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_fingerprint_logs" 
+                                type="object" 
+                                class="oe_stat_button" 
+                                icon="fa-list">
+                            <field name="fingerprint_log_count" widget="statinfo" string="Logs"/>
+                        </button>
+                    </div>
+                    
                     <div class="oe_title">
                         <h1>
                             <field name="hospital_name_en" readonly="1"/>
                         </h1>
                     </div>
+                    
                     <group>
                         <group>
                             <field name="hospital_code"/>
@@ -37,6 +63,7 @@
                             <field name="database_name"/>
                         </group>
                     </group>
+                    
                     <group>
                         <group>
                             <field name="created_at"/>
@@ -45,6 +72,21 @@
                             <field name="updated_at"/>
                         </group>
                     </group>
+                    
+                    <!-- EMBEDDED FINGERPRINT LOGS BELOW -->
+                    <notebook>
+                        <page string="Fingerprint Logs" name="fingerprint_logs">
+                            <field name="fingerprint_log_ids" nolabel="1">
+                                <list create="false" delete="false" edit="false">
+                                    <field name="check_time"/>
+                                    <field name="person_name"/>
+                                    <field name="badge_number"/>
+                                    <field name="check_type_display"/>
+                                    <field name="device_sn"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
@@ -56,10 +98,12 @@
         <field name="model">feeding.hospital</field>
         <field name="arch" type="xml">
             <search string="Search Hospitals">
+               
+                
                 <field name="hospital_code"/>
                 <field name="hospital_name_en"/>
                 <field name="hospital_name_ar"/>
-                <field name="database_name"/>
+                
             </search>
         </field>
     </record>
@@ -76,6 +120,7 @@
             </p>
             <p>
                 Hospitals are loaded from the MSSQL database via PostgreSQL FDW.
+                Click on any hospital to view its fingerprint logs below.
             </p>
         </field>
     </record>

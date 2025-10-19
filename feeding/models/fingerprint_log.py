@@ -8,6 +8,8 @@ class FingerprintLog(models.Model):
     _table = 'fingerprint_logs'  # Map to PostgreSQL foreign table
     _order = 'check_time desc'
     
+    
+    hospital_code = fields.Char(string='Hospital Code', readonly=True) 
     hospital_id = fields.Many2one('feeding.hospital', string='Hospital Code', readonly=True)
     badge_number = fields.Char(string='Badge Number', readonly=True)
     person_name = fields.Char(string='Person Name', readonly=True)
@@ -43,3 +45,6 @@ class FingerprintLog(models.Model):
             name = f"{record.person_name} - {record.check_time.strftime('%Y-%m-%d %H:%M') if record.check_time else 'N/A'}"
             result.append((record.id, name))
         return result
+
+
+   

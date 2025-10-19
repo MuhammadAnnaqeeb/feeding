@@ -11,7 +11,7 @@
                 <field name="badge_number"/>
                 <field name="hospital_id"/>
                 <field name="check_type_display"/>
-                <field name="device_sn"/>
+                <field name="national_id"/>
             </list>
         </field>
     </record>
@@ -60,9 +60,7 @@
         <field name="model">feeding.fingerprint.log</field>
         <field name="arch" type="xml">
             <search string="Search Fingerprint Logs">
-                <searchpanel>
-                    <field name="hospital_id" icon="fa-hospital-o" select="multi" string="Hospital"/>
-                </searchpanel>
+                
                 <field name="person_name"/>
                 <field name="badge_number"/>
                 <field name="hospital_id"/>

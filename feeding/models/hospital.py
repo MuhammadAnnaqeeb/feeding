@@ -39,3 +39,65 @@ class Hospital(models.Model):
                 name = record.hospital_name_ar
             result.append((record.id, name))
         return result
+
+ 
+    # Add this new field
+    fingerprint_log_ids = fields.Many2many(
+        'feeding.fingerprint.log',
+        compute='_compute_fingerprint_log_ids',
+        string='Fingerprint Logs'
+    )
+    
+    fingerprint_log_count = fields.Integer(
+        string='Fingerprint Logs',
+        compute='_compute_fingerprint_log_count'
+    )
+    
+    # Add these methods
+    @api.depends('hospital_code')
+    def _compute_fingerprint_log_ids(self):
+        """Get fingerprint logs for this hospital"""
+        for record in self:
+            if record.hospital_code:
+                logs = self.env['feeding.fingerprint.log'].search([
+                    ('hospital_code', '=', record.hospital_code)
+                ], limit=1000, order='check_time desc')
+                record.fingerprint_log_ids = logs
+            else:
+                record.fingerprint_log_ids = False
+    
+    def _compute_fingerprint_log_count(self):
+        for record in self:
+            count = self.env['feeding.fingerprint.log'].search_count([
+                ('hospital_code', '=', record.hospital_code)
+            ])
+            record.fingerprint_log_count = count
+    
+    def action_view_filtered_logs_multi(self):
+        """Open fingerprint logs for multiple selected hospitals"""
+        hospital_codes = self.mapped('hospital_code')
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Fingerprint Logs - Selected Hospitals',
+            'res_model': 'feeding.fingerprint.log',
+            'view_mode': 'list,form',
+            'domain': [('hospital_code', 'in', hospital_codes)],
+            'context': {
+                'search_default_group_hospital': 1,
+            },
+        }
+    
+    def action_view_fingerprint_logs(self):
+        """Open fingerprint logs filtered by this hospital"""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': f'Fingerprint Logs - {self.hospital_name_en}',
+            'res_model': 'feeding.fingerprint.log',
+            'view_mode': 'list,form',
+            'domain': [('hospital_code', '=', self.hospital_code)],
+            'context': {
+                'default_hospital_code': self.hospital_code,
+                'search_default_this_week': 1,
+            },
+        }
