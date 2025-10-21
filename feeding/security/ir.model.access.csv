@@ -3,3 +3,4 @@ access_feeding_hospital_user,feeding.hospital.user,model_feeding_hospital,base.g
 access_feeding_hospital_manager,feeding.hospital.manager,model_feeding_hospital,base.group_system,1,0,0,0
 access_feeding_fingerprint_log_user,feeding.fingerprint.log.user,model_feeding_fingerprint_log,base.group_user,1,0,0,0
 access_feeding_fingerprint_log_manager,feeding.fingerprint.log.manager,model_feeding_fingerprint_log,base.group_system,1,0,0,0
+access_feeding_user,feeding.user,model_feeding_user,base.group_user,1,0,0,0

@@ -24,4 +24,12 @@
               name="Configuration"
               parent="menu_feeding_root"
               sequence="100"/>
+
+    <!-- Users Menu -->
+    <menuitem id="menu_feeding_users"
+              name="Users"
+              parent="menu_feeding_root"
+              action="action_user"
+              sequence="30"/>
+
 </odoo>

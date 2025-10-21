@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- User List View -->
+    <record id="view_user_list" model="ir.ui.view">
+        <field name="name">feeding.user.list</field>
+        <field name="model">feeding.user</field>
+        <field name="arch" type="xml">
+            <list string="Users" create="false" delete="false" edit="false" multi_edit="1">
+                <header>
+                    <button name="action_view_filtered_logs_multi" 
+                            string="Show Fingerprint Logs" 
+                            type="object" 
+                            class="btn-primary"
+                            icon="fa-list"/>
+                </header>
+                <field name="badge_number"/>
+                <field name="person_name"/>
+                <field name="national_id"/>
+                <field name="fingerprint_log_count" string="Logs Count"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- User Form View with Embedded Logs -->
+    <record id="view_user_form" model="ir.ui.view">
+        <field name="name">feeding.user.form</field>
+        <field name="model">feeding.user</field>
+        <field name="arch" type="xml">
+            <form string="User" create="false" delete="false" edit="false">
+                <header>
+                    <button name="action_view_fingerprint_logs" 
+                            string="View Fingerprint Logs in New Window" 
+                            type="object" 
+                            class="btn-primary"
+                            icon="fa-external-link"/>
+                </header>
+                <sheet>
+                    <!-- Smart Button -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_fingerprint_logs" 
+                                type="object" 
+                                class="oe_stat_button" 
+                                icon="fa-list">
+                            <field name="fingerprint_log_count" widget="statinfo" string="Logs"/>
+                        </button>
+                    </div>
+                    
+                    <div class="oe_title">
+                        <h1>
+                            <field name="person_name" readonly="1"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group>
+                            <field name="badge_number"/>
+                            <field name="national_id"/>
+                        </group>
+                        <group>
+                            <field name="fingerprint_log_count"/>
+                        </group>
+                    </group>
+                    
+             
+                    
+                    <!-- EMBEDDED FINGERPRINT LOGS BELOW -->
+                    <notebook>
+                        <page string="Fingerprint Logs" name="fingerprint_logs">
+                            <field name="fingerprint_log_ids" nolabel="1">
+                                <list create="false" delete="false" edit="false">
+                                    <field name="check_time"/>
+                                    <field name="person_name"/>
+                                    <field name="badge_number"/>
+                                    <field name="check_type_display"/>
+                                    <field name="national_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- User Search View -->
+    <record id="view_user_search" model="ir.ui.view">
+        <field name="name">feeding.user.search</field>
+        <field name="model">feeding.user</field>
+        <field name="arch" type="xml">
+            <search string="Search users">
+               
+                
+                <field name="person_name"/>
+                <field name="badge_number"/>
+                <field name="national_id"/>
+                
+            </search>
+        </field>
+    </record>
+
+    <!-- User Action -->
+    <record id="action_user" model="ir.actions.act_window">
+        <field name="name">Users</field>
+        <field name="res_model">feeding.user</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_user_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No Users found
+            </p>
+            <p>
+                Click on any user to view its fingerprint logs below.
+            </p>
+        </field>
+    </record>
+</odoo>

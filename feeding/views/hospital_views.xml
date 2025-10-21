@@ -119,7 +119,6 @@
                 No hospitals found
             </p>
             <p>
-                Hospitals are loaded from the MSSQL database via PostgreSQL FDW.
                 Click on any hospital to view its fingerprint logs below.
             </p>
         </field>

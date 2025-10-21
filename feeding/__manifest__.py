@@ -26,7 +26,9 @@
         'security/ir.model.access.csv',
         'views/hospital_views.xml',
         'views/fingerprint_log_views.xml',
+        'views/user_views.xml',
         'views/menu_views.xml',
+
     ],
     'installable': True,
     'application': True,

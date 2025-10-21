@@ -61,7 +61,7 @@ class Hospital(models.Model):
             if record.hospital_code:
                 logs = self.env['feeding.fingerprint.log'].search([
                     ('hospital_code', '=', record.hospital_code)
-                ], limit=1000, order='check_time desc')
+                ],  order='check_time desc')
                 record.fingerprint_log_ids = logs
             else:
                 record.fingerprint_log_ids = False
