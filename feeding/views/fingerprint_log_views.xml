@@ -31,7 +31,6 @@
                         <group>
                             <field name="badge_number"/>
                             <field name="person_name"/>
-                            <field name="hospital_id"/>
                         </group>
                         <group>
                             <field name="check_time"/>
