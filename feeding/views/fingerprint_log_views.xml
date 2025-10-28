@@ -9,7 +9,6 @@
                 <field name="check_time"/>
                 <field name="person_name"/>
                 <field name="badge_number"/>
-                <field name="hospital_id"/>
                 <field name="check_type_display"/>
                 <field name="national_id"/>
             </list>
@@ -63,7 +62,6 @@
                 
                 <field name="person_name"/>
                 <field name="badge_number"/>
-                <field name="hospital_id"/>
                 <field name="device_sn"/>
                 <field name="check_type"/>
                 <field name="national_id"/>
@@ -81,9 +79,6 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No fingerprint logs found
-            </p>
-            <p>
-                Fingerprint logs are loaded from the MSSQL database via PostgreSQL FDW.
             </p>
         </field>
     </record>
