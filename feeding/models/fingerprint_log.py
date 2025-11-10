@@ -5,7 +5,7 @@ class FingerprintLog(models.Model):
     _name = 'feeding.fingerprint.log'
     _description = 'Fingerprint Log (MSSQL Foreign Table)'
     _auto = False  # Don't create table - use existing foreign table
-    _table = 'fingerprint_logs'  # Map to PostgreSQL foreign table
+    _table = 'fingerprint_logs_with_national_id'  # Map to PostgreSQL foreign table
     _order = 'check_time desc'
     
     
@@ -45,5 +45,32 @@ class FingerprintLog(models.Model):
             result.append((record.id, name))
         return result
 
-
-   
+    
+    
+    @api.model
+    def search(self, domain, offset=0, limit=None, order=None, count=False):
+        """
+        Override search to apply performance optimizations
+        This affects ALL queries to this model
+        """
+        base_domain = domain or []
+        
+        # Add performance constraints to ALL queries
+        optimized_domain = base_domain #+ [
+            # Only query records from last 30 days
+            #('create_date', '>=', fields.Date.add(fields.Date.today(), days=-30))
+        #]
+        
+        # Enforce reasonable limits
+        if not count and (limit is None or limit > 1000):
+            safe_limit = min(limit or 1000, 1000)
+        else:
+            safe_limit = limit
+            
+        return super().search(
+            optimized_domain,
+            offset=offset,
+            limit=safe_limit,
+            order=order,
+            count=count
+        )
