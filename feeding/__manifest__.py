@@ -28,6 +28,7 @@
         'views/fingerprint_log_views.xml',
         'views/user_views.xml',
         'views/menu_views.xml',
+        'views/fingerprint_summary_views.xml',
 
     ],
     'installable': True,

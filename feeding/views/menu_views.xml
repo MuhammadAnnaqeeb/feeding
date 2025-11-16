@@ -32,4 +32,11 @@
               action="action_user"
               sequence="30"/>
 
+    <!-- Fingerprint Summary Menu -->
+    <menuitem id="menu_feeding_fingerprint_summary"
+              name="Fingerprint Summary"
+              parent="menu_feeding_root"
+              action="action_fingerprint_summary"
+              sequence="40"/>
+
 </odoo>
