@@ -19,6 +19,7 @@ class FingerprintSummary(models.Model):
     hospital_name_ar = fields.Char(string = 'Hospital Name Arabic', readonly=True)
     verify_code = fields.Char(string = 'Verify Code', readonly= True)
     verification_method = fields.Char(string = 'Verification Method', readonly=True)
+    date_only = fields.Date(string='Date', readonly=True)
     
     
     # Computed fields

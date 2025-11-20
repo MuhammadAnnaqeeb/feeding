@@ -8,7 +8,7 @@ class FingerprintLog(models.Model):
     _table = 'fingerprint_logs_with_national_id'  # Map to PostgreSQL foreign table
     _order = 'check_time desc'
     
-    
+    hospital_id = fields.Many2one('feeding.hospital', string='Hospital Code', readonly=True)
     hospital_code = fields.Char(string='Hospital Code', readonly=True) 
     badge_number = fields.Char(string='Badge Number', readonly=True)
     person_name = fields.Char(string='Person Name', readonly=True)

@@ -53,18 +53,22 @@ class Hospital(models.Model):
         compute='_compute_fingerprint_log_count'
     )
     
-    # Add these methods
     @api.depends('hospital_code')
     def _compute_fingerprint_log_ids(self):
         """Get fingerprint logs for this hospital"""
         for record in self:
-            if record.hospital_code:
-                logs = self.env['feeding.fingerprint.log'].search([
-                    ('hospital_code', '=', record.hospital_code)
-                ],  order='check_time desc')
-                record.fingerprint_log_ids = logs
-            else:
-                record.fingerprint_log_ids = False
+            try:
+                if record.hospital_code:
+                    
+                    logs = self.env['feeding.fingerprint.log'].search([
+                        ('hospital_code', '=', record.hospital_code)
+                    ], order='check_time desc', limit=1000)  # Add limit to prevent performance issues
+                    record.fingerprint_log_ids = logs
+                else:
+                    record.fingerprint_log_ids = self.env['feeding.fingerprint.log']
+            except Exception as e:
+                _logger.error("Error computing fingerprint_log_ids for hospital %s: %s", record.hospital_code, str(e))
+                record.fingerprint_log_ids = self.env['feeding.fingerprint.log']
     
     def _compute_fingerprint_log_count(self):
         for record in self:
