@@ -6,7 +6,8 @@ class FingerprintReportWizard(models.TransientModel):
     _name = 'feeding.fingerprint.report.wizard'
     _description = 'Fingerprint Report Generation Wizard'
     
-    hospital_id = fields.Integer(
+    hospital_id = fields.Selection(
+        selection='get_hospital_selection',
         string='Hospital',
         required=True,
         help='Select the hospital to generate report for'
@@ -42,12 +43,13 @@ class FingerprintReportWizard(models.TransientModel):
         """Get hospital name from feeding.hospital foreign table"""
         for record in self:
             if record.hospital_id:
+                hospital_id_int = int(record.hospital_id)
                 self.env.cr.execute("""
                     SELECT hospital_name_ar, hospital_name_en 
                     FROM hospitals 
                     WHERE id = %s
                     LIMIT 1
-                """, (record.hospital_id,))
+                """, (hospital_id_int,))
                 result = self.env.cr.fetchone()
                 if result:
                     record.hospital_name = result[0] or result[1] or 'Unknown'
@@ -76,7 +78,7 @@ class FingerprintReportWizard(models.TransientModel):
         permission_model = self.env['feeding.fingerprint.permission']
         allowed_hospitals = permission_model.get_allowed_hospitals(self.env.user.id)
         
-        if self.hospital_id not in allowed_hospitals:
+        if int(self.hospital_id) not in allowed_hospitals:
             raise AccessError(_('You do not have permission to view fingerprint data for this hospital'))
         
         return True
@@ -91,7 +93,7 @@ class FingerprintReportWizard(models.TransientModel):
             return 'all'
         
         permission_model = self.env['feeding.fingerprint.permission']
-        return permission_model.get_allowed_employees(self.env.user.id, self.hospital_id)
+        return permission_model.get_allowed_employees(self.env.user.id, int(self.hospital_id))
     
     def _get_report_data(self):
         """Fetch fingerprint summary data for the report"""
@@ -103,7 +105,7 @@ class FingerprintReportWizard(models.TransientModel):
         
         # Build domain for fingerprint summary query
         domain = [
-            ('hospital_id', '=', self.hospital_id),
+            ('hospital_id', '=', int(self.hospital_id)),
             ('date_only', '>=', self.date_from),
             ('date_only', '<=', self.date_to),
         ]
@@ -151,7 +153,7 @@ class FingerprintReportWizard(models.TransientModel):
         return self.env.ref('feeding.action_fingerprint_attendance_report').report_action(
             self, 
             data={
-                'hospital_id': self.hospital_id,
+                'hospital_id': int(self.hospital_id),
                 'hospital_name': self.hospital_name,
                 'date_from': self.date_from,
                 'date_to': self.date_to,
@@ -188,4 +190,4 @@ class FingerprintReportWizard(models.TransientModel):
             """, (allowed_hospital_ids,))
         
         results = self.env.cr.fetchall()
-        return [(r[0], r[1] or r[2]) for r in results]
+        return [(str(r[0]), r[1] or r[2] or f'Hospital {r[0]}') for r in results]
