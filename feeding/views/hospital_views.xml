@@ -13,7 +13,7 @@
                             class="btn-primary"
                             icon="fa-list"/>
                 </header>
-                <field name="hospital_code"/>
+                <field name="id"/>
                 <field name="hospital_name_en"/>
                 <field name="hospital_name_ar"/>
                 <field name="database_name"/>
@@ -55,7 +55,7 @@
                     
                     <group>
                         <group>
-                            <field name="hospital_code"/>
+                            <field name="id"/>
                             <field name="hospital_name_en"/>
                         </group>
                         <group>
@@ -98,9 +98,7 @@
         <field name="model">feeding.hospital</field>
         <field name="arch" type="xml">
             <search string="Search Hospitals">
-               
-                
-                <field name="hospital_code"/>
+                <field name="id"/>
                 <field name="hospital_name_en"/>
                 <field name="hospital_name_ar"/>
                 

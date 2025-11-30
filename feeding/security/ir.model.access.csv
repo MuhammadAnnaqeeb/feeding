@@ -5,4 +5,7 @@ access_feeding_fingerprint_log_user,feeding.fingerprint.log.user,model_feeding_f
 access_feeding_fingerprint_log_manager,feeding.fingerprint.log.manager,model_feeding_fingerprint_log,base.group_system,1,0,0,0
 access_feeding_user,feeding.user,model_feeding_user,base.group_user,1,0,0,0
 access_feeding_fingerprint_summary,feeding.fingerprint.summary.user,model_feeding_fingerprint_summary,base.group_user,1,0,0,0
-
+access_feeding_fingerprint_permission_viewer,feeding.fingerprint.permission.viewer,model_feeding_fingerprint_permission,group_fingerprint_viewer,1,0,0,0
+access_feeding_fingerprint_permission_admin,feeding.fingerprint.permission.admin,model_feeding_fingerprint_permission,group_fingerprint_admin,1,1,1,1
+access_feeding_fingerprint_report_wizard_viewer,feeding.fingerprint.report.wizard.viewer,model_feeding_fingerprint_report_wizard,group_fingerprint_viewer,1,1,1,1
+access_feeding_fingerprint_report_wizard_admin,feeding.fingerprint.report.wizard.admin,model_feeding_fingerprint_report_wizard,group_fingerprint_admin,1,1,1,1

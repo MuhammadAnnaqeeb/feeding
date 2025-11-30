@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Fingerprint Report Wizard Views -->
+        
+        <!-- Form View -->
+        <record id="view_fingerprint_report_wizard_form" model="ir.ui.view">
+            <field name="name">feeding.fingerprint.report.wizard.form</field>
+            <field name="model">feeding.fingerprint.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Generate Fingerprint Report">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="hospital_id" widget="selection"/>
+                                <field name="hospital_name" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="employee_badge_numbers" 
+                                   placeholder="Enter badge numbers separated by commas, or leave empty for all allowed employees"/>
+                        </group>
+                        <footer>
+                            <button name="action_generate_report" 
+                                    string="Generate PDF Report" 
+                                    type="object" 
+                                    class="btn-primary"/>
+                            <button string="Cancel" class="btn-secondary" special="cancel"/>
+                        </footer>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <!-- Action to open wizard -->
+        <record id="action_fingerprint_report_wizard" model="ir.actions.act_window">
+            <field name="name">Generate Fingerprint Report</field>
+            <field name="res_model">feeding.fingerprint.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Generate a fingerprint attendance report
+                </p>
+                <p>
+                    Select hospital, date range, and employees to generate a PDF report of fingerprint attendance data.
+                </p>
+            </field>
+        </record>
+        
+    </data>
+</odoo>

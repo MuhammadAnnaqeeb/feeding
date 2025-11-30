@@ -12,6 +12,26 @@
               action="action_hospital"
               sequence="10"/>
 
+    <!-- Fingerprint Management Submenu -->
+    <menuitem id="menu_fingerprint_management"
+              name="Fingerprint Management"
+              parent="menu_feeding_root"
+              sequence="15"/>
+    
+    <menuitem id="menu_fingerprint_permissions"
+              name="Manage Permissions"
+              parent="menu_fingerprint_management"
+              action="action_fingerprint_permission"
+              groups="feeding.group_fingerprint_admin,base.group_system"
+              sequence="10"/>
+    
+    <menuitem id="menu_fingerprint_reports"
+              name="Generate Reports"
+              parent="menu_fingerprint_management"
+              action="action_fingerprint_report_wizard"
+              groups="feeding.group_fingerprint_viewer,feeding.group_fingerprint_admin,base.group_system"
+              sequence="20"/>
+
     <!-- Fingerprint Logs Menu -->
     <menuitem id="menu_feeding_fingerprint_logs"
               name="Fingerprint Logs"

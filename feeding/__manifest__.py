@@ -1,6 +1,6 @@
 {
     'name': 'Feeding Management',
-    'version': '19.0.1.0.0',
+    'version': '1.0',
     'category': 'Human Resources',
     'summary': 'Integration with MSSQL Fingerprint and Hospital Data',
     'description': """
@@ -23,13 +23,17 @@
     'website': 'https://www.yourcompany.com',
     'depends': ['base', 'hr'],
     'data': [
+        'security/groups.xml',
         'security/ir.model.access.csv',
         'views/hospital_views.xml',
         'views/fingerprint_log_views.xml',
         'views/user_views.xml',
-        'views/menu_views.xml',
         'views/fingerprint_summary_views.xml',
-
+        'views/fingerprint_permission_views.xml',
+        'views/fingerprint_report_wizard_views.xml',
+        'reports/report_actions.xml',
+        'reports/fingerprint_report_template.xml',
+        'views/menu_views.xml',
     ],
     'installable': True,
     'application': True,

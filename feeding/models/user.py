@@ -44,7 +44,7 @@ class User(models.Model):
     
     def action_view_filtered_logs_multi(self):
         """Open fingerprint logs for multiple selected users"""
-        badge_numbers = self.mapped('hospital_code')
+        badge_numbers = self.mapped('badge_number')
         return {
             'type': 'ir.actions.act_window',
             'name': 'Fingerprint Logs - Selected Users',

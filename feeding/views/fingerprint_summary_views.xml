@@ -9,7 +9,7 @@
                 <field name="check_times"/>
                 <field name="person_name"/>
                 <field name="badge_number"/>
-                <field name="hospital_code"/>
+                <field name="hospital_id"/>
                 <field name="hospital_name_en"/>
                 <field name="hospital_name_ar"/>
                 <field name="national_id"/>
@@ -40,7 +40,7 @@
                             <field name="check_times"/>
                             <field name="hospital_name_en"/>
                             <field name="hospital_name_ar"/>
-                            <field name="hospital_code"/>
+                            <field name="hospital_id"/>
 
                         </group>
                     </group>
@@ -61,7 +61,7 @@
                 <field name="badge_number"/>
                 <field name="hospital_name_en"/>
                 <field name="hospital_name_ar"/>
-                <field name="hospital_code"/>
+                <field name="hospital_id"/>
    
                 <field name="national_id"/>
             </search>

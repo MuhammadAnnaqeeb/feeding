@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="fingerprint_report_template">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <div class="page" style="direction: rtl; text-align: right;">
+                            <div class="oe_structure"/>
+                            
+                            <!-- Report Header -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h3 class="text-center">تقرير حضور البصمات</h3>
+                                    <hr/>
+                                </div>
+                            </div>
+                            
+                            <!-- Report Info -->
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <strong>طبع بواسطة:</strong> <span t-field="o.env.user.name"/>
+                                </div>
+                                <div class="col-6">
+                                    <strong>تاريخ الطباعة:</strong> <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M:%S')"/>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <strong>المستشفى:</strong> <span t-field="o.hospital_name"/>
+                                </div>
+                                <div class="col-6">
+                                    <strong>الفترة:</strong> من <span t-field="o.date_from"/> إلى <span t-field="o.date_to"/>
+                                </div>
+                            </div>
+                            
+                            <hr class="mb-4"/>
+                            
+                            <!-- Report Table -->
+                            <table class="table table-sm table-bordered" style="direction: rtl;">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>الرقم</th>
+                                        <th>الرقم الكودي</th>
+                                        <th>الاسم</th>
+                                        <th>التاريخ</th>
+                                        <th>أوقات البصمات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="summary_data" t-value="o._get_report_data()"/>
+                                    <t t-set="row_number" t-value="1"/>
+                                    <tr t-foreach="summary_data" t-as="line">
+                                        <td class="text-center"><t t-esc="row_number"/></td>
+                                        <td class="text-center"><span t-field="line.badge_number"/></td>
+                                        <td><span t-field="line.person_name"/></td>
+                                        <td class="text-center"><span t-field="line.date_only"/></td>
+                                        <td><span t-field="line.check_times"/></td>
+                                        <t t-set="row_number" t-value="row_number + 1"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            
+                            <div class="row mt-4">
+                                <div class="col-12 text-center">
+                                    <p>إجمالي السجلات: <strong><t t-esc="len(summary_data)"/></strong></p>
+                                </div>
+                            </div>
+                            
+                            <div class="oe_structure"/>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

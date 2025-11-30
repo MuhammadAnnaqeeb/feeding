@@ -1,0 +1,216 @@
+from odoo import models, fields, api, _
+from odoo.exceptions import ValidationError
+
+
+class FingerprintPermission(models.Model):
+    _name = 'feeding.fingerprint.permission'
+    _description = 'Fingerprint Viewing Permission'
+    _rec_name = 'display_name'
+    
+    user_id = fields.Many2one(
+        'res.users',
+        string='User',
+        required=True,
+        ondelete='cascade',
+        help='Odoo user who is granted permission to view fingerprint data'
+    )
+    
+    hospital_id_selection = fields.Selection(
+        selection='_get_hospital_selection',
+        string='Hospital',
+        help='Select the hospital'
+    )
+    
+    hospital_id = fields.Integer(
+        string='Hospital ID',
+        required=True,
+        help='Hospital context for this permission'
+    )
+    
+    hospital_name = fields.Char(
+        string='Hospital Name',
+        compute='_compute_hospital_name',
+        store=True,
+        help='Hospital name for display'
+    )
+    
+    employee_ids = fields.Many2many(
+        'feeding.user',
+        string='Employees',
+        help='Select specific employees for this permission'
+    )
+    
+    all_employees = fields.Boolean(
+        string='All Employees',
+        default=False,
+        help='If checked, permission applies to all current and future employees in the hospital'
+    )
+    
+    active = fields.Boolean(
+        string='Active',
+        default=True,
+        help='Uncheck to revoke permission without deleting the record'
+    )
+    
+    granted_by_id = fields.Many2one(
+        'res.users',
+        string='Granted By',
+        default=lambda self: self.env.user,
+        readonly=True,
+        help='User who granted this permission'
+    )
+    
+    granted_date = fields.Datetime(
+        string='Granted Date',
+        default=fields.Datetime.now,
+        readonly=True,
+        help='When permission was granted'
+    )
+    
+    display_name = fields.Char(
+        string='Display Name',
+        compute='_compute_display_name',
+        store=False
+    )
+    
+    @api.model
+    def _get_hospital_selection(self):
+        """Get list of hospitals for selection dropdown"""
+        self.env.cr.execute("""
+            SELECT id, hospital_name_ar, hospital_name_en 
+            FROM hospitals 
+            ORDER BY hospital_name_ar
+        """)
+        results = self.env.cr.fetchall()
+        return [(str(r[0]), r[1] or r[2] or f'Hospital {r[0]}') for r in results]
+    
+    @api.onchange('hospital_id_selection')
+    def _onchange_hospital_id_selection(self):
+        """Update hospital_id when selection changes"""
+        if self.hospital_id_selection:
+            self.hospital_id = int(self.hospital_id_selection)
+    
+    @api.depends('hospital_id')
+    def _compute_hospital_name(self):
+        """Get hospital name from feeding.hospital model"""
+        for record in self:
+            if record.hospital_id:
+                # Query the foreign table to get hospital name
+                self.env.cr.execute("""
+                    SELECT hospital_name_ar, hospital_name_en 
+                    FROM hospitals 
+                    WHERE id = %s
+                    LIMIT 1
+                """, (record.hospital_id,))
+                result = self.env.cr.fetchone()
+                if result:
+                    record.hospital_name = result[0] or result[1] or 'Unknown'
+                else:
+                    record.hospital_name = 'Unknown'
+            else:
+                record.hospital_name = ''
+    
+    @api.depends('user_id', 'hospital_name', 'employee_ids', 'all_employees')
+    def _compute_display_name(self):
+        """Compute display name for the record"""
+        for record in self:
+            user_name = record.user_id.name if record.user_id else 'No User'
+            hospital = record.hospital_name or 'No Hospital'
+            
+            if record.all_employees:
+                employee_part = 'All Employees'
+            elif record.employee_ids:
+                count = len(record.employee_ids)
+                if count == 1:
+                    employee_part = record.employee_ids[0].person_name or record.employee_ids[0].badge_number
+                else:
+                    employee_part = f'{count} Employees'
+            else:
+                employee_part = 'No Employees'
+            
+            record.display_name = f"{user_name} - {hospital} - {employee_part}"
+    
+    @api.constrains('employee_ids', 'all_employees')
+    def _check_employee_specification(self):
+        """Ensure either specific employees or all employees is selected"""
+        for record in self:
+            if not record.all_employees and not record.employee_ids:
+                raise ValidationError(_('Please select employees or check "All Employees"'))
+            if record.all_employees and record.employee_ids:
+                raise ValidationError(_('Cannot specify both "All Employees" and specific employees'))
+    
+    @api.model
+    def can_user_view_employee(self, user_id, badge_number, hospital_id):
+        """
+        Check if a user has permission to view an employee's fingerprint data
+        """
+        # Check for all employees permission
+        all_employees_perm = self.search([
+            ('user_id', '=', user_id),
+            ('hospital_id', '=', hospital_id),
+            ('all_employees', '=', True),
+            ('active', '=', True)
+        ], limit=1)
+        
+        if all_employees_perm:
+            return True
+        
+        # Check for specific employee permission via Many2many
+        # We need to find if there's any permission record for this user/hospital
+        # that includes the employee with this badge_number
+        employee = self.env['feeding.user'].search([('badge_number', '=', badge_number)], limit=1)
+        if not employee:
+            return False
+            
+        specific_perm = self.search([
+            ('user_id', '=', user_id),
+            ('hospital_id', '=', hospital_id),
+            ('employee_ids', 'in', employee.id),
+            ('active', '=', True)
+        ], limit=1)
+        
+        return bool(specific_perm)
+    
+    @api.model
+    def get_allowed_employees(self, user_id, hospital_id):
+        """
+        Get list of badge numbers a user can view in a hospital
+        """
+        # Check for all employees permission
+        all_employees_perm = self.search([
+            ('user_id', '=', user_id),
+            ('hospital_id', '=', hospital_id),
+            ('all_employees', '=', True),
+            ('active', '=', True)
+        ], limit=1)
+        
+        if all_employees_perm:
+            return 'all'
+        
+        # Get specific employee permissions
+        perms = self.search([
+            ('user_id', '=', user_id),
+            ('hospital_id', '=', hospital_id),
+            ('all_employees', '=', False),
+            ('active', '=', True)
+        ])
+        
+        return perms.mapped('employee_ids.badge_number')
+    
+    @api.model
+    def get_allowed_hospitals(self, user_id):
+        """
+        Get list of hospital IDs a user has any permissions for
+        
+        Args:
+            user_id: ID of the Odoo user
+            
+        Returns:
+            List of hospital IDs
+        """
+        permissions = self.search([
+            ('user_id', '=', user_id),
+            ('active', '=', True)
+        ])
+        
+        return list(set(permissions.mapped('hospital_id')))

@@ -6,10 +6,10 @@ class FingerprintSummary(models.Model):
     _description = 'Fingerprint Summary'
     _auto = False  # Don't create table - use existing foreign table
     _table = 'v_fingerprint_summary'  # Map to PostgreSQL foreign table
-    _order = 'hospital_code asc'
+    _order = 'hospital_id asc'
     
     
-    hospital_code = fields.Char(string='Hospital Code', readonly=True) 
+    hospital_id = fields.Integer(string='Hospital ID', readonly=True) 
     badge_number = fields.Char(string='Badge Number', readonly=True)
     person_name = fields.Char(string='Person Name', readonly=True)
     check_times = fields.Char(string='Check Times', readonly=True)
