@@ -13,7 +13,7 @@
                         <group>
                             <group>
                                 <field name="hospital_id" widget="selection"/>
-                                <field name="hospital_name" readonly="1"/>
+                                <field name="hospital_name" invisible="1"/>
                             </group>
                             <group>
                                 <field name="date_from"/>
@@ -21,8 +21,9 @@
                             </group>
                         </group>
                         <group>
-                            <field name="employee_badge_numbers" 
-                                   placeholder="Enter badge numbers separated by commas, or leave empty for all allowed employees"/>
+                            <label for="employee_ids" string="Select Employees (Leave empty for all)"/>
+                            <field name="allowed_employee_ids" invisible="1"/>
+                            <field name="employee_ids" nolabel="1"/>
                         </group>
                         <footer>
                             <button name="action_generate_report" 

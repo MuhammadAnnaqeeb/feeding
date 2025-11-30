@@ -19,9 +19,18 @@ class FingerprintReportWizard(models.TransientModel):
         readonly=True
     )
     
-    employee_badge_numbers = fields.Char(
-        string='Employee Badge Numbers',
-        help='Comma-separated list of badge numbers. Leave empty to include all allowed employees.'
+    employee_ids = fields.Many2many(
+        'feeding.user',
+        string='Employees',
+        domain="[('id', 'in', allowed_employee_ids)]",
+        help='Select specific employees. List is filtered by employees who have attendance logs in this hospital.'
+    )
+    
+    allowed_employee_ids = fields.Many2many(
+        'feeding.user',
+        string='Allowed Employees',
+        compute='_compute_allowed_employees',
+        help='Technical field to filter employees based on hospital'
     )
     
     date_from = fields.Date(
@@ -57,6 +66,28 @@ class FingerprintReportWizard(models.TransientModel):
                     record.hospital_name = 'Unknown'
             else:
                 record.hospital_name = ''
+
+    @api.depends('hospital_id')
+    def _compute_allowed_employees(self):
+        """Filter employees based on hospital logs"""
+        for record in self:
+            if record.hospital_id:
+                # Find employees who have logs in this hospital
+                self.env.cr.execute("""
+                    SELECT DISTINCT badge_number 
+                    FROM fingerprint_logs 
+                    WHERE hospital_id = %s
+                """, (int(record.hospital_id),))
+                badges = [r[0] for r in self.env.cr.fetchall()]
+                
+                # Find users with these badge numbers
+                if badges:
+                    employees = self.env['feeding.user'].search([('badge_number', 'in', badges)])
+                    record.allowed_employee_ids = employees
+                else:
+                    record.allowed_employee_ids = False
+            else:
+                record.allowed_employee_ids = False
     
     @api.constrains('date_from', 'date_to')
     def _check_dates(self):
@@ -112,9 +143,9 @@ class FingerprintReportWizard(models.TransientModel):
         
         # Add badge number filter if not 'all'
         if allowed_badges != 'all':
-            if self.employee_badge_numbers:
+            if self.employee_ids:
                 # User specified specific employees
-                requested_badges = [b.strip() for b in self.employee_badge_numbers.split(',')]
+                requested_badges = self.employee_ids.mapped('badge_number')
                 # Verify user has permission for requested badges
                 for badge in requested_badges:
                     if badge not in allowed_badges:
@@ -125,9 +156,9 @@ class FingerprintReportWizard(models.TransientModel):
             else:
                 # Include all allowed employees
                 domain.append(('badge_number', 'in', allowed_badges))
-        elif self.employee_badge_numbers:
+        elif self.employee_ids:
             # User is admin but specified specific employees
-            requested_badges = [b.strip() for b in self.employee_badge_numbers.split(',')]
+            requested_badges = self.employee_ids.mapped('badge_number')
             domain.append(('badge_number', 'in', requested_badges))
         
         # Query fingerprint summary
