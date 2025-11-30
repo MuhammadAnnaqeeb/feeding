@@ -224,6 +224,8 @@ No. | Badge Number | Name | Date |Fingerprint log Times
 
 Note that badge number is translated in Arabic to
  الرقم الكودي 
+ 
+ Fingerprint log times is aggregated from the fingerprint logs in the database. The aggregation is from midnight to midnight. The aggregation is done though `fingerprint_summary` model.
 
 ##### Previous work
  It was needed that when i open the list view of hospitals to have a button to generate another list view this list view contains all fingerprint logs filtered with hospitals chosen and this list view opens  a new winow in same position by reloading the page.  This was done and then broken by changing hospital_code to hospital_id. It would be better if the list view was generated in the same window in a side bar and the page was not reloaded through a custom dashboard without javascript.
