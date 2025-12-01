@@ -66,10 +66,12 @@ class FingerprintLog(models.Model):
         else:
             safe_limit = limit
             
+        if count:
+            return super().search_count(optimized_domain)
+            
         return super().search(
             optimized_domain,
             offset=offset,
             limit=safe_limit,
-            order=order,
-            count=count
+            order=order
         )

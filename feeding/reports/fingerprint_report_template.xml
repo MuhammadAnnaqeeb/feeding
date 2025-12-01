@@ -49,9 +49,9 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <t t-set="summary_data" t-value="o._get_report_data()"/>
+                                    <t t-set="report_lines" t-value="o.env['feeding.fingerprint.summary'].browse(report_lines)"/>
                                     <t t-set="row_number" t-value="1"/>
-                                    <tr t-foreach="summary_data" t-as="line">
+                                    <tr t-foreach="report_lines" t-as="line">
                                         <td class="text-center"><t t-esc="row_number"/></td>
                                         <td class="text-center"><span t-field="line.badge_number"/></td>
                                         <td><span t-field="line.person_name"/></td>
@@ -64,7 +64,7 @@
                             
                             <div class="row mt-4">
                                 <div class="col-12 text-center">
-                                    <p>إجمالي السجلات: <strong><t t-esc="len(summary_data)"/></strong></p>
+                                    <p>إجمالي السجلات: <strong><t t-esc="len(report_lines)"/></strong></p>
                                 </div>
                             </div>
                             

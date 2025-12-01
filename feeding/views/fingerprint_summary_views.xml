@@ -6,6 +6,7 @@
         <field name="model">feeding.fingerprint.summary</field>
         <field name="arch" type="xml">
             <list string="Fingerprint Summary" create="false" delete="false" edit="false">
+                <field name="date_only"/>
                 <field name="check_times"/>
                 <field name="person_name"/>
                 <field name="badge_number"/>

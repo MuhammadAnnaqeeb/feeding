@@ -5,7 +5,7 @@ class FingerprintSummary(models.Model):
     _name = 'feeding.fingerprint.summary'
     _description = 'Fingerprint Summary'
     _auto = False  # Don't create table - use existing foreign table
-    _table = 'v_fingerprint_summary'  # Map to PostgreSQL foreign table
+    _table = 'v_fingerprint_summary_odoo'  # Map to local view with casted date
     _order = 'hospital_id asc'
     
     
@@ -13,7 +13,6 @@ class FingerprintSummary(models.Model):
     badge_number = fields.Char(string='Badge Number', readonly=True)
     person_name = fields.Char(string='Person Name', readonly=True)
     check_times = fields.Char(string='Check Times', readonly=True)
-    check_type = fields.Char(string='Check Type', readonly=True)
     national_id = fields.Char(string='National ID', readonly=True)
     hospital_name_en = fields.Char(string='Hospital Name English', readonly= True)
     hospital_name_ar = fields.Char(string = 'Hospital Name Arabic', readonly=True)
