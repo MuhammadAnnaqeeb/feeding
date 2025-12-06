@@ -53,6 +53,7 @@ class FingerprintReportWizard(models.TransientModel):
         for record in self:
             if record.hospital_id:
                 hospital_id_int = int(record.hospital_id)
+                #TODO: switch from SQL query to ORM
                 self.env.cr.execute("""
                     SELECT hospital_name_ar, hospital_name_en 
                     FROM hospitals 
@@ -73,6 +74,7 @@ class FingerprintReportWizard(models.TransientModel):
         for record in self:
             if record.hospital_id:
                 # Find employees who have logs in this hospital
+                #TODO: switch from SQL query to ORM
                 self.env.cr.execute("""
                     SELECT DISTINCT badge_number 
                     FROM fingerprint_logs 
@@ -80,6 +82,7 @@ class FingerprintReportWizard(models.TransientModel):
                 """, (int(record.hospital_id),))
                 badges = [r[0] for r in self.env.cr.fetchall()]
                 
+                #TODO: batch compute allowed employees
                 # Find users with these badge numbers
                 if badges:
                     employees = self.env['feeding.user'].search([('badge_number', 'in', badges)])
@@ -198,6 +201,7 @@ class FingerprintReportWizard(models.TransientModel):
     def get_hospital_selection(self):
         """Get list of hospitals the current user can access"""
         # Admin users can see all hospitals
+        # TODO: switch from SQL query to ORM
         if self.env.user.has_group('base.group_system') or \
            self.env.user.has_group('feeding.group_fingerprint_admin'):
             self.env.cr.execute("""
@@ -213,6 +217,7 @@ class FingerprintReportWizard(models.TransientModel):
             if not allowed_hospital_ids:
                 return []
             
+            # TODO: switch from SQL query to ORM
             self.env.cr.execute("""
                 SELECT id, hospital_name_ar, hospital_name_en 
                 FROM hospitals 

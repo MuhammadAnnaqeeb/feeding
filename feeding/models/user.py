@@ -3,7 +3,7 @@ from odoo import models, fields, api
 class User(models.Model):
     _name = 'feeding.user'
     _description = 'User (MSSQL Foreign Table)'
-    _auto = False # Don't create table - use existing forein table
+    _auto = False # Don't create table - use existing foreign table
     _table = 'user_info' # Map to PostgreSQL foreign table
 
     badge_number = fields.Char(string='Badge Number', readonly=True)

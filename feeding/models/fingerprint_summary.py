@@ -5,6 +5,12 @@ class FingerprintSummary(models.Model):
     _name = 'feeding.fingerprint.summary'
     _description = 'Fingerprint Summary'
     _auto = False  # Don't create table - use existing foreign table
+    """
+    TODO: One of three options: try in order untill one succeeds:
+    - Install rtlcss by 'npm install -g rtlcss' and try agian
+    - switch to MSSQL table gnerated by sql job called : 'fingerprint_summary'
+    - or even better calculate lines on the fly 
+    """
     _table = 'v_fingerprint_summary_odoo'  # Map to local view with casted date
     _order = 'hospital_id asc'
     

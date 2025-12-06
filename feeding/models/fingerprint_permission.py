@@ -76,6 +76,7 @@ class FingerprintPermission(models.Model):
     @api.model
     def _get_hospital_selection(self):
         """Get list of hospitals for selection dropdown"""
+        #TODO: switch from SQL query to ORM
         self.env.cr.execute("""
             SELECT id, hospital_name_ar, hospital_name_en 
             FROM hospitals 
@@ -93,6 +94,7 @@ class FingerprintPermission(models.Model):
     @api.depends('hospital_id')
     def _compute_hospital_name(self):
         """Get hospital name from feeding.hospital model"""
+        #TODO: switch from SQL query to ORM
         for record in self:
             if record.hospital_id:
                 # Query the foreign table to get hospital name

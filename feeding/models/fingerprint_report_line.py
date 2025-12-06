@@ -10,3 +10,7 @@ class FingerprintReportLine(models.TransientModel):
     national_id = fields.Char(string='National ID')
     date_only = fields.Date(string='Date')
     check_times = fields.Char(string='Check Times')
+    """
+    TODO: expand on defining check times, 
+    it sould aggregate check times from the same day for same employee and hospital
+    """
