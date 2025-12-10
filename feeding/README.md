@@ -63,10 +63,11 @@ For issues or questions, contact your system administrator.
 - Python 3.x (system Python, no venv) ranges from python 3.10 to 3.14
 - PostgreSQL database 18.1
 - MSSQL database 2022
-- PostgreSQL TDS_FDW extension
+- PostgreSQL TDS_FDW extension (Deprecated,To be removed)
+- pgloader (To be added)
 
 ## Development Setup
-- VS Code with Odoo extension
+- Antigravity (https://antigravity.io/) with Odoo extension
 - Debugging via launch.json configuration
 - Database: [feeding] on postgresql and [CentralFingerprintDB] on mssql
 

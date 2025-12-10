@@ -31,6 +31,13 @@
               action="action_fingerprint_report_wizard"
               groups="feeding.group_fingerprint_viewer,feeding.group_fingerprint_admin,base.group_system"
               sequence="20"/>
+    
+    <!-- Test PDF Generation Menu -->
+    <menuitem id="menu_hello_test_report"
+              name="🧪 Test PDF Generation"
+              parent="menu_fingerprint_management"
+              action="action_open_hello_test_wizard"
+              sequence="99"/>
 
     <!-- Fingerprint Logs Menu -->
     <menuitem id="menu_feeding_fingerprint_logs"

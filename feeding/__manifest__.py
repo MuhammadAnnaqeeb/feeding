@@ -33,6 +33,7 @@
         'views/fingerprint_report_wizard_views.xml',
         'reports/report_actions.xml',
         'reports/fingerprint_report_template.xml',
+        'reports/hello_test_report.xml',
         'views/menu_views.xml',
     ],
     'installable': True,

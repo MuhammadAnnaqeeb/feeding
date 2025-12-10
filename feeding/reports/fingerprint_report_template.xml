@@ -5,70 +5,29 @@
             <t t-call="web.html_container">
                 <t t-foreach="docs" t-as="o">
                     <t t-call="web.external_layout">
-                        <div class="page" style="direction: rtl; text-align: right;">
-                            <div class="oe_structure"/>
+                        <div class="page">
+                            <h1>Test Report</h1>
+                            <p>Hospital: <span t-field="o.hospital_name"/></p>
+                            <p>Date From: <span t-field="o.date_from"/></p>
+                            <p>Date To: <span t-field="o.date_to"/></p>
+                            <p>User: <span t-esc="user.name"/></p>
                             
-                            <!-- Report Header -->
-                            <div class="row mb-4">
-                                <div class="col-12">
-                                    <h3 class="text-center">تقرير حضور البصمات</h3>
-                                    <hr/>
-                                </div>
-                            </div>
-                            
-                            <!-- Report Info -->
-                            <div class="row mb-3">
-                                <div class="col-6">
-                                    <strong>طبع بواسطة:</strong> <span t-field="o.env.user.name"/>
-                                </div>
-                                <div class="col-6">
-                                    <strong>تاريخ الطباعة:</strong> <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M:%S')"/>
-                                </div>
-                            </div>
-                            
-                            <div class="row mb-3">
-                                <div class="col-6">
-                                    <strong>المستشفى:</strong> <span t-field="o.hospital_name"/>
-                                </div>
-                                <div class="col-6">
-                                    <strong>الفترة:</strong> من <span t-field="o.date_from"/> إلى <span t-field="o.date_to"/>
-                                </div>
-                            </div>
-                            
-                            <hr class="mb-4"/>
-                            
-                            <!-- Report Table -->
-                            <table class="table table-sm table-bordered" style="direction: rtl;">
+                            <table class="table table-bordered">
                                 <thead>
-                                    <tr class="text-center">
-                                        <th>الرقم</th>
-                                        <th>الرقم الكودي</th>
-                                        <th>الاسم</th>
-                                        <th>التاريخ</th>
-                                        <th>أوقات البصمات</th>
+                                    <tr>
+                                        <th>Number</th>
+                                        <th>Badge</th>
+                                        <th>Name</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <t t-set="report_lines" t-value="o.env['feeding.fingerprint.summary'].browse(report_lines)"/>
-                                    <t t-set="row_number" t-value="1"/>
-                                    <tr t-foreach="report_lines" t-as="line">
-                                        <td class="text-center"><t t-esc="row_number"/></td>
-                                        <td class="text-center"><span t-field="line.badge_number"/></td>
+                                    <tr t-foreach="o.line_ids" t-as="line">
+                                        <td><t t-esc="line_index + 1"/></td>
+                                        <td><span t-field="line.badge_number"/></td>
                                         <td><span t-field="line.person_name"/></td>
-                                        <td class="text-center"><span t-field="line.date_only"/></td>
-                                        <td><span t-field="line.check_times"/></td>
-                                        <t t-set="row_number" t-value="row_number + 1"/>
                                     </tr>
                                 </tbody>
                             </table>
-                            
-                            <div class="row mt-4">
-                                <div class="col-12 text-center">
-                                    <p>إجمالي السجلات: <strong><t t-esc="len(report_lines)"/></strong></p>
-                                </div>
-                            </div>
-                            
-                            <div class="oe_structure"/>
                         </div>
                     </t>
                 </t>
