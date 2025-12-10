@@ -36,6 +36,8 @@ Also the user model should be renamed to employee and have a type which is a sel
 ### Fourth step:
 now resume implementing the original plan proposed for fixing the permissions.
 I need an xml security rules file in the security folder, fulfilling that the fingerprint viewer can only see the users he is assigned to see. Also when adding a permission to a fingerprint viewer user, modify the original permission instead of making a new permission. load the original permission of the fingerprint viewer user and modify it instead of creating a new permission.
+
+
  
 ### Fifth step:
 with the above modifications, resume the original plan proposed for Feeding module. This was proposed based on the `custom_addons/feeding/Readme.md` file.
@@ -50,6 +52,9 @@ However The qulaifying is slightly changed:
     - primary employees are allowed to come late or leave ealry  1 or 2 or 3 hours total per day. i.e,  attending from 8:45 to 9 is considered 1 hour late, attending from 9 to 10 is considered 2 hours late and  attending from 10 to 11 is considered 3 hours late. leaving 11 to 12 is considered 3 hours early, leaving from 12 to 1 is considered 2 hours early and leaving from 1 to 1:45 is conidered 1 hour early.  however these hours are counted as part of their absence days. every 6 hours deduct 1 day of absence.
 
     - Absence days should be calculated based on the above rules.and viewed per user. viewing permission should be granted only to fingerprint admins, fingerprint viewers and feeding admins.
+
+### Fifth step:
+now fix the printing in the generate report. 
     
 
 ### Sixth step:
@@ -63,6 +68,8 @@ A plan for every way of the following with pros and cons and scripts:
     - Python SQL Driver - mssql-python (preview)
     - Python SQL Driver - pyodbc
     - Python SQL Driver - pymssql
+
+note that workplace and job are not in the current dtabase. instead are available in `/SQLQueriesForFeed/EmployeesData
 
 
 
