@@ -1,103 +1,142 @@
+# -*- coding: utf-8 -*-
+"""
+Hospital model - represents the actual hospital/facility.
+Hospital sectors (departments) belong to hospitals.
+"""
 from odoo import models, fields, api
 
 
 class Hospital(models.Model):
     _name = 'feeding.hospital'
-    _description = 'Hospital (MSSQL Foreign Table)'
-    _auto = False  # Don't create table - use existing foreign table
-    _table = 'hospitals'  # Map to PostgreSQL foreign table
+    _description = 'Hospital'
+    _order = 'name'
     
-    # No hospital_code field - only id exists in the FDW table
-    hospital_name_en = fields.Char(string='Hospital Name (English)', readonly=True)
-    hospital_name_ar = fields.Char(string='Hospital Name (Arabic)', readonly=True)
-    database_name = fields.Char(string='Database Name', readonly=True)
-    created_at = fields.Datetime(string='Created At', readonly=True)
-    updated_at = fields.Datetime(string='Updated At', readonly=True)
+    name = fields.Char(string='Hospital Name', required=True)
+    name_ar = fields.Char(string='Hospital Name (Arabic)')
+    code = fields.Char(string='Code', help='Short code for the hospital')
     
-    # Computed field for display
+    # Configuration
+    is_test_database = fields.Boolean(
+        string='Test Database',
+        default=False,
+        help='Check if this hospital data is from a test database'
+    )
+    
+    # Legacy fields kept for backward compatibility
+    hospital_name_en = fields.Char(
+        string='Hospital Name (English)',
+        compute='_compute_legacy_names',
+        store=True
+    )
+    hospital_name_ar = fields.Char(
+        string='Hospital Name (Arabic - Legacy)',
+        compute='_compute_legacy_names',
+        store=True
+    )
+    
+    # Relations
+    hospital_sector_ids = fields.One2many(
+        'feeding.hospital.sector',
+        'hospital_id',
+        string='Hospital Sectors'
+    )
+    
+    employee_ids = fields.Many2many(
+        'feeding.employee',
+        string='Employees',
+        compute='_compute_employee_ids'
+    )
+    
+    # Counts
+    sector_count = fields.Integer(
+        compute='_compute_sector_count',
+        string='Sector Count'
+    )
+    
+    employee_count = fields.Integer(
+        compute='_compute_employee_count',
+        string='Employee Count'
+    )
+    
+    # Timestamps
+    created_at = fields.Datetime(string='Created At', default=fields.Datetime.now)
+    updated_at = fields.Datetime(string='Updated At')
+    
+    active = fields.Boolean(default=True)
+    
+    # Display name
     display_name = fields.Char(compute='_compute_display_name', store=False)
     
-    @api.depends('hospital_name_en', 'hospital_name_ar')
+    @api.depends('name', 'name_ar')
+    def _compute_legacy_names(self):
+        """Compute legacy name fields for backward compatibility"""
+        for record in self:
+            record.hospital_name_en = record.name
+            record.hospital_name_ar = record.name_ar
+    
+    @api.depends('name', 'name_ar')
     def _compute_display_name(self):
+        """Compute display name preferring Arabic"""
         for record in self:
-            if record.hospital_name_ar:
-                record.display_name = record.hospital_name_ar
-            elif record.hospital_name_en:
-                record.display_name = record.hospital_name_en
+            if record.name_ar:
+                record.display_name = record.name_ar
             else:
-                record.display_name = f'Hospital {record.id}'
+                record.display_name = record.name or f'Hospital {record.id}'
     
-    def name_get(self):
-        """Override name_get to show hospital name"""
-        result = []
+    def _compute_sector_count(self):
+        """Count hospital sectors"""
         for record in self:
-            if record.hospital_name_ar:
-                name = record.hospital_name_ar
-            elif record.hospital_name_en:
-                name = record.hospital_name_en
-            else:
-                name = f'Hospital {record.id}'
-            result.append((record.id, name))
-        return result
-
-    # Fingerprint log relationship fields
-    fingerprint_log_ids = fields.Many2many(
-        'feeding.fingerprint.log',
-        compute='_compute_fingerprint_log_ids',
-        string='Fingerprint Logs'
-    )
+            record.sector_count = len(record.hospital_sector_ids)
     
-    fingerprint_log_count = fields.Integer(
-        string='Fingerprint Logs',
-        compute='_compute_fingerprint_log_count'
-    )
-    
-    def _compute_fingerprint_log_ids(self):
-        """Get fingerprint logs for this hospital"""
+    def _compute_employee_ids(self):
+        """Get all employees across all sectors"""
         for record in self:
-            try:
-                if record.id:
-                    logs = self.env['feeding.fingerprint.log'].search([
-                        ('hospital_id', '=', record.id)
-                    ], order='check_time desc', limit=1000)
-                    record.fingerprint_log_ids = logs
-                else:
-                    record.fingerprint_log_ids = self.env['feeding.fingerprint.log']
-            except Exception:
-                record.fingerprint_log_ids = self.env['feeding.fingerprint.log']
+            record.employee_ids = record.hospital_sector_ids.mapped('employee_ids')
     
-    def _compute_fingerprint_log_count(self):
+    def _compute_employee_count(self):
+        """Count all employees across all sectors"""
         for record in self:
-            count = self.env['feeding.fingerprint.log'].search_count([
-                ('hospital_id', '=', record.id)
-            ])
-            record.fingerprint_log_count = count
+            record.employee_count = sum(
+                sector.employee_count for sector in record.hospital_sector_ids
+            )
     
-    def action_view_filtered_logs_multi(self):
-        """Open fingerprint logs for multiple selected hospitals"""
-        hospital_ids = self.ids
-        return {
-            'type': 'ir.actions.act_window',
-            'name': 'Fingerprint Logs - Selected Hospitals',
-            'res_model': 'feeding.fingerprint.log',
-            'view_mode': 'list,form',
-            'domain': [('hospital_id', 'in', hospital_ids)],
-            'context': {
-                'search_default_group_hospital': 1,
-            },
-        }
-    
-    def action_view_fingerprint_logs(self):
-        """Open fingerprint logs filtered by this hospital"""
+    def action_view_sectors(self):
+        """Open hospital sectors for this hospital"""
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': f'Fingerprint Logs - {self.hospital_name_en or self.hospital_name_ar}',
-            'res_model': 'feeding.fingerprint.log',
+            'name': f'Sectors - {self.display_name}',
+            'res_model': 'feeding.hospital.sector',
             'view_mode': 'list,form',
             'domain': [('hospital_id', '=', self.id)],
             'context': {
                 'default_hospital_id': self.id,
+            },
+        }
+    
+    def action_view_employees(self):
+        """Open all employees in this hospital"""
+        self.ensure_one()
+        sector_ids = self.hospital_sector_ids.ids
+        return {
+            'type': 'ir.actions.act_window',
+            'name': f'Employees - {self.display_name}',
+            'res_model': 'feeding.employee',
+            'view_mode': 'list,form',
+            'domain': [('hospital_sector_id', 'in', sector_ids)],
+        }
+    
+    def action_view_fingerprint_logs(self):
+        """Open fingerprint logs for all sectors in this hospital"""
+        self.ensure_one()
+        sector_ids = self.hospital_sector_ids.ids
+        return {
+            'type': 'ir.actions.act_window',
+            'name': f'Fingerprint Logs - {self.display_name}',
+            'res_model': 'feeding.fingerprint.log',
+            'view_mode': 'list,form',
+            'domain': [('hospital_id', 'in', sector_ids)],
+            'context': {
                 'search_default_this_week': 1,
             },
         }

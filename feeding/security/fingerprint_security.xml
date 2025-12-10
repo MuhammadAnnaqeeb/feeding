@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- =============================================== -->
+        <!-- Fingerprint Viewer Security Rules               -->
+        <!-- Viewers can only see employees they're assigned -->
+        <!-- =============================================== -->
+        
+        <!-- 
+            Rule: Fingerprint viewers can only view employees 
+            that are explicitly assigned to them via fingerprint.permission records,
+            OR all employees in hospitals where they have all_employees permission.
+        -->
+        <record id="rule_fingerprint_viewer_employee" model="ir.rule">
+            <field name="name">Fingerprint Viewer: See Assigned Employees Only</field>
+            <field name="model_id" ref="model_feeding_employee"/>
+            <field name="groups" eval="[(4, ref('group_fingerprint_viewer'))]"/>
+            <field name="domain_force">[
+                '|',
+                ('id', 'in', [p.employee_ids.ids for p in user.env['feeding.fingerprint.permission'].search([('user_id', '=', user.id), ('active', '=', True), ('all_employees', '=', False)])]),
+                ('hospital_sector_id', 'in', [p.hospital_id for p in user.env['feeding.fingerprint.permission'].search([('user_id', '=', user.id), ('active', '=', True), ('all_employees', '=', True)])])
+            ]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        
+        <!--
+            Rule: Fingerprint viewers can only view fingerprint logs
+            for employees they're allowed to see
+        -->
+        <record id="rule_fingerprint_viewer_logs" model="ir.rule">
+            <field name="name">Fingerprint Viewer: See Assigned Employee Logs Only</field>
+            <field name="model_id" ref="model_feeding_fingerprint_log"/>
+            <field name="groups" eval="[(4, ref('group_fingerprint_viewer'))]"/>
+            <field name="domain_force">[
+                '|',
+                ('badge_number', 'in', [e.badge_number for p in user.env['feeding.fingerprint.permission'].search([('user_id', '=', user.id), ('active', '=', True), ('all_employees', '=', False)]) for e in p.employee_ids]),
+                ('hospital_id', 'in', [p.hospital_id for p in user.env['feeding.fingerprint.permission'].search([('user_id', '=', user.id), ('active', '=', True), ('all_employees', '=', True)])])
+            ]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        
+        <!--
+            Rule: Fingerprint viewers can only view fingerprint summaries
+            for hospitals they have permission on
+        -->
+        <record id="rule_fingerprint_viewer_summary" model="ir.rule">
+            <field name="name">Fingerprint Viewer: See Assigned Hospital Summaries Only</field>
+            <field name="model_id" ref="model_feeding_fingerprint_summary"/>
+            <field name="groups" eval="[(4, ref('group_fingerprint_viewer'))]"/>
+            <field name="domain_force">[
+                ('hospital_id', 'in', [p.hospital_id for p in user.env['feeding.fingerprint.permission'].search([('user_id', '=', user.id), ('active', '=', True)])])
+            ]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        
+        <!-- =============================================== -->
+        <!-- Fingerprint Admin Full Access                   -->
+        <!-- Admins have unrestricted access                 -->
+        <!-- =============================================== -->
+        
+        <record id="rule_fingerprint_admin_employee" model="ir.rule">
+            <field name="name">Fingerprint Admin: Full Employee Access</field>
+            <field name="model_id" ref="model_feeding_employee"/>
+            <field name="groups" eval="[(4, ref('group_fingerprint_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        
+        <record id="rule_fingerprint_admin_logs" model="ir.rule">
+            <field name="name">Fingerprint Admin: Full Log Access</field>
+            <field name="model_id" ref="model_feeding_fingerprint_log"/>
+            <field name="groups" eval="[(4, ref('group_fingerprint_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        
+        <record id="rule_fingerprint_admin_summary" model="ir.rule">
+            <field name="name">Fingerprint Admin: Full Summary Access</field>
+            <field name="model_id" ref="model_feeding_fingerprint_summary"/>
+            <field name="groups" eval="[(4, ref('group_fingerprint_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        
+    </data>
+</odoo>

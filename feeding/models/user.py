@@ -2,15 +2,29 @@ from odoo import models, fields, api
 
 class User(models.Model):
     _name = 'feeding.user'
-    _description = 'User (MSSQL Foreign Table)'
-    _auto = False # Don't create table - use existing foreign table
-    _table = 'user_info' # Map to PostgreSQL foreign table
+    _description = 'User'
+    # FDW configuration removed - Odoo now creates/manages this table
+    # FDW foreign table 'user_info' kept for ETL
 
     badge_number = fields.Char(string='Badge Number', readonly=True)
     person_name = fields.Char(string='Person Name', readonly=True)
     national_id = fields.Char(string='National ID', readonly=True)
-
-    # Add this new field
+    
+    # Display name for record identification
+    display_name = fields.Char(compute='_compute_display_name', store=False)
+    
+    @api.depends('badge_number', 'person_name')
+    def _compute_display_name(self):
+        """Compute display name for record identification"""
+        for record in self:
+            if record.person_name and record.badge_number:
+                record.display_name = f"{record.person_name} ({record.badge_number})"
+            elif record.person_name:
+                record.display_name = record.person_name
+            elif record.badge_number:
+                record.display_name = record.badge_number
+            else:
+                record.display_name = f"User {record.id}"
     fingerprint_log_ids = fields.Many2many(
         'feeding.fingerprint.log',
         compute='_compute_fingerprint_log_ids',

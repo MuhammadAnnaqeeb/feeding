@@ -5,84 +5,80 @@
         <field name="name">feeding.hospital.list</field>
         <field name="model">feeding.hospital</field>
         <field name="arch" type="xml">
-            <list string="Hospitals" create="false" delete="false" edit="false" multi_edit="1">
-                <header>
-                    <button name="action_view_filtered_logs_multi" 
-                            string="Show Fingerprint Logs" 
-                            type="object" 
-                            class="btn-primary"
-                            icon="fa-list"/>
-                </header>
-                <field name="id"/>
-                <field name="hospital_name_en"/>
-                <field name="hospital_name_ar"/>
-                <field name="database_name"/>
-                <field name="fingerprint_log_count" string="Logs Count"/>
-                <field name="created_at"/>
+            <list string="Hospitals" multi_edit="1">
+                <field name="name"/>
+                <field name="name_ar"/>
+                <field name="code" optional="hide"/>
+                <field name="is_test_database"/>
+                <field name="sector_count"/>
+                <field name="employee_count"/>
+                <field name="active" optional="hide"/>
             </list>
         </field>
     </record>
 
-    <!-- Hospital Form View with Embedded Logs -->
+    <!-- Hospital Form View -->
     <record id="view_hospital_form" model="ir.ui.view">
         <field name="name">feeding.hospital.form</field>
         <field name="model">feeding.hospital</field>
         <field name="arch" type="xml">
-            <form string="Hospital" create="false" delete="false" edit="false">
-                <header>
-                    <button name="action_view_fingerprint_logs" 
-                            string="View Fingerprint Logs in New Window" 
-                            type="object" 
-                            class="btn-primary"
-                            icon="fa-external-link"/>
-                </header>
+            <form string="Hospital">
                 <sheet>
-                    <!-- Smart Button -->
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_fingerprint_logs" 
-                                type="object" 
-                                class="oe_stat_button" 
-                                icon="fa-list">
-                            <field name="fingerprint_log_count" widget="statinfo" string="Logs"/>
+                        <button name="action_view_sectors"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-building-o">
+                            <field name="sector_count" widget="statinfo" string="Sectors"/>
+                        </button>
+                        <button name="action_view_employees"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-users">
+                            <field name="employee_count" widget="statinfo" string="Employees"/>
+                        </button>
+                        <button name="action_view_fingerprint_logs"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-hand-o-up">
+                            <span>Fingerprints</span>
                         </button>
                     </div>
                     
                     <div class="oe_title">
                         <h1>
-                            <field name="hospital_name_en" readonly="1"/>
+                            <field name="name" placeholder="Hospital Name"/>
                         </h1>
                     </div>
                     
                     <group>
-                        <group>
-                            <field name="id"/>
-                            <field name="hospital_name_en"/>
+                        <group string="Basic Information">
+                            <field name="name_ar" placeholder="Arabic Name"/>
+                            <field name="code"/>
                         </group>
-                        <group>
-                            <field name="hospital_name_ar"/>
-                            <field name="database_name"/>
+                        <group string="Configuration">
+                            <field name="is_test_database"/>
+                            <field name="active"/>
                         </group>
                     </group>
                     
                     <group>
                         <group>
-                            <field name="created_at"/>
+                            <field name="created_at" readonly="1"/>
                         </group>
                         <group>
-                            <field name="updated_at"/>
+                            <field name="updated_at" readonly="1"/>
                         </group>
                     </group>
                     
-                    <!-- EMBEDDED FINGERPRINT LOGS BELOW -->
                     <notebook>
-                        <page string="Fingerprint Logs" name="fingerprint_logs">
-                            <field name="fingerprint_log_ids" nolabel="1">
-                                <list create="false" delete="false" edit="false">
-                                    <field name="check_time"/>
-                                    <field name="person_name"/>
-                                    <field name="badge_number"/>
-                                    <field name="check_type_display"/>
-                                    <field name="device_sn"/>
+                        <page string="Hospital Sectors" name="sectors">
+                            <field name="hospital_sector_ids" nolabel="1">
+                                <list create="1" delete="1" edit="1">
+                                    <field name="sector_id"/>
+                                    <field name="hospital_name_ar"/>
+                                    <field name="database_name"/>
+                                    <field name="employee_count"/>
                                 </list>
                             </field>
                         </page>
@@ -98,10 +94,14 @@
         <field name="model">feeding.hospital</field>
         <field name="arch" type="xml">
             <search string="Search Hospitals">
-                <field name="id"/>
-                <field name="hospital_name_en"/>
-                <field name="hospital_name_ar"/>
-                
+                <field name="name"/>
+                <field name="name_ar"/>
+                <field name="code"/>
+                <separator/>
+                <filter name="test" string="Test Databases" domain="[('is_test_database', '=', True)]"/>
+                <filter name="production" string="Production" domain="[('is_test_database', '=', False)]"/>
+                <separator/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
             </search>
         </field>
     </record>
@@ -114,10 +114,10 @@
         <field name="search_view_id" ref="view_hospital_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                No hospitals found
+                Create your first hospital
             </p>
             <p>
-                Click on any hospital to view its fingerprint logs below.
+                Hospitals contain sectors which contain employees.
             </p>
         </field>
     </record>

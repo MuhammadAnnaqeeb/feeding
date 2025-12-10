@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Employee List View -->
+        <record id="view_feeding_employee_list" model="ir.ui.view">
+            <field name="name">feeding.employee.list</field>
+            <field name="model">feeding.employee</field>
+            <field name="arch" type="xml">
+                <list string="Employees" multi_edit="1">
+                    <field name="badge_number"/>
+                    <field name="person_name"/>
+                    <field name="national_id" optional="hide"/>
+                    <field name="employee_type"/>
+                    <field name="hospital_sector_id"/>
+                    <field name="sector_id" optional="hide"/>
+                    <field name="odoo_user_id" optional="hide"/>
+                    <field name="fingerprint_log_count"/>
+                    <field name="active" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Employee Form View -->
+        <record id="view_feeding_employee_form" model="ir.ui.view">
+            <field name="name">feeding.employee.form</field>
+            <field name="model">feeding.employee</field>
+            <field name="arch" type="xml">
+                <form string="Employee">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_fingerprint_logs"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-hand-o-up">
+                                <field name="fingerprint_log_count" widget="statinfo" string="Fingerprints"/>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="person_name" placeholder="Employee Name"/>
+                            </h1>
+                            <h2>
+                                <field name="badge_number" placeholder="Badge Number"/>
+                            </h2>
+                        </div>
+                        <group>
+                            <group string="Identification">
+                                <field name="national_id"/>
+                                <field name="employee_type"/>
+                            </group>
+                            <group string="Organization">
+                                <field name="hospital_sector_id"/>
+                                <field name="sector_id" readonly="1"/>
+                                <field name="hospital_ids" widget="many2many_tags"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group string="Odoo Integration">
+                                <field name="odoo_user_id"/>
+                            </group>
+                            <group string="Attendance">
+                                <field name="monthly_excuses_used"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="created_at" readonly="1"/>
+                                <field name="updated_at" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Employee Search View -->
+        <record id="view_feeding_employee_search" model="ir.ui.view">
+            <field name="name">feeding.employee.search</field>
+            <field name="model">feeding.employee</field>
+            <field name="arch" type="xml">
+                <search string="Search Employees">
+                    <field name="person_name"/>
+                    <field name="badge_number"/>
+                    <field name="national_id"/>
+                    <field name="hospital_sector_id"/>
+                    <separator/>
+                    <filter name="daily" string="Daily Employees" domain="[('employee_type', '=', 'daily')]"/>
+                    <filter name="primary" string="Primary Employees" domain="[('employee_type', '=', 'primary')]"/>
+                    <filter name="doctor" string="Doctors" domain="[('employee_type', '=', 'doctor')]"/>
+                    <separator/>
+                    <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                    <group expand="0" string="Group By">
+                        <filter name="group_type" string="Employee Type" context="{'group_by': 'employee_type'}"/>
+                        <filter name="group_sector" string="Sector" context="{'group_by': 'sector_id'}"/>
+                        <filter name="group_hospital_sector" string="Hospital Sector" context="{'group_by': 'hospital_sector_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Employee Action -->
+        <record id="action_feeding_employee" model="ir.actions.act_window">
+            <field name="name">Employees</field>
+            <field name="res_model">feeding.employee</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_feeding_employee_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create your first employee
+                </p>
+                <p>
+                    Employees are linked to hospital sectors and can have fingerprint logs.
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

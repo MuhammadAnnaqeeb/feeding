@@ -1,9 +1,15 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_feeding_fingerprint_report_line,feeding.fingerprint.report.line,model_feeding_fingerprint_report_line,base.group_user,1,1,1,1
 access_feeding_hospital_user,feeding.hospital.user,model_feeding_hospital,base.group_user,1,0,0,0
-access_feeding_hospital_manager,feeding.hospital.manager,model_feeding_hospital,base.group_system,1,0,0,0
+access_feeding_hospital_manager,feeding.hospital.manager,model_feeding_hospital,base.group_system,1,1,1,1
+access_feeding_sector_user,feeding.sector.user,model_feeding_sector,base.group_user,1,0,0,0
+access_feeding_sector_manager,feeding.sector.manager,model_feeding_sector,base.group_system,1,1,1,1
+access_feeding_hospital_sector_user,feeding.hospital.sector.user,model_feeding_hospital_sector,base.group_user,1,0,0,0
+access_feeding_hospital_sector_manager,feeding.hospital.sector.manager,model_feeding_hospital_sector,base.group_system,1,1,1,1
+access_feeding_employee_user,feeding.employee.user,model_feeding_employee,base.group_user,1,0,0,0
+access_feeding_employee_manager,feeding.employee.manager,model_feeding_employee,base.group_system,1,1,1,1
 access_feeding_fingerprint_log_user,feeding.fingerprint.log.user,model_feeding_fingerprint_log,base.group_user,1,0,0,0
-access_feeding_fingerprint_log_manager,feeding.fingerprint.log.manager,model_feeding_fingerprint_log,base.group_system,1,0,0,0
+access_feeding_fingerprint_log_manager,feeding.fingerprint.log.manager,model_feeding_fingerprint_log,base.group_system,1,1,1,1
 access_feeding_user,feeding.user,model_feeding_user,base.group_user,1,0,0,0
 access_feeding_fingerprint_summary,feeding.fingerprint.summary.user,model_feeding_fingerprint_summary,base.group_user,1,0,0,0
 access_feeding_fingerprint_permission_viewer,feeding.fingerprint.permission.viewer,model_feeding_fingerprint_permission,group_fingerprint_viewer,1,0,0,0

@@ -69,7 +69,5 @@ A plan for every way of the following with pros and cons and scripts:
     - Python SQL Driver - pyodbc
     - Python SQL Driver - pymssql
 
-note that workplace and job are not in the current dtabase. instead are available in `/SQLQueriesForFeed/EmployeesData
-
-
+note that workplace and job are not in the current dtabase. instead their csv  are available in `./SQLQueriesForFeed/EmployeesData/data_of_daily_employees_cleaned.csv` and `./SQLQueriesForFeed/EmployeesData/data_of_primary_employees.csv`
 

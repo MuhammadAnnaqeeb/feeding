@@ -5,12 +5,35 @@
               name="Feeding"
               sequence="10"/>
 
-    <!-- Hospitals Menu -->
+    <!-- Organization Submenu -->
+    <menuitem id="menu_organization"
+              name="Organization"
+              parent="menu_feeding_root"
+              sequence="5"/>
+
     <menuitem id="menu_feeding_hospitals"
               name="Hospitals"
-              parent="menu_feeding_root"
+              parent="menu_organization"
               action="action_hospital"
               sequence="10"/>
+
+    <menuitem id="menu_feeding_sectors"
+              name="Sectors"
+              parent="menu_organization"
+              action="action_feeding_sector"
+              sequence="20"/>
+
+    <menuitem id="menu_feeding_hospital_sectors"
+              name="Hospital Sectors"
+              parent="menu_organization"
+              action="action_feeding_hospital_sector"
+              sequence="30"/>
+
+    <menuitem id="menu_feeding_employees"
+              name="Employees"
+              parent="menu_organization"
+              action="action_feeding_employee"
+              sequence="40"/>
 
     <!-- Fingerprint Management Submenu -->
     <menuitem id="menu_fingerprint_management"
@@ -46,24 +69,24 @@
               action="action_fingerprint_log"
               sequence="20"/>
 
-    <!-- Configuration Menu -->
-    <menuitem id="menu_feeding_configuration"
-              name="Configuration"
-              parent="menu_feeding_root"
-              sequence="100"/>
-
-    <!-- Users Menu -->
-    <menuitem id="menu_feeding_users"
-              name="Users"
-              parent="menu_feeding_root"
-              action="action_user"
-              sequence="30"/>
-
     <!-- Fingerprint Summary Menu -->
     <menuitem id="menu_feeding_fingerprint_summary"
               name="Fingerprint Summary"
               parent="menu_feeding_root"
               action="action_fingerprint_summary"
               sequence="40"/>
+
+    <!-- Configuration Menu -->
+    <menuitem id="menu_feeding_configuration"
+              name="Configuration"
+              parent="menu_feeding_root"
+              sequence="100"/>
+
+    <!-- Legacy Users Menu (to be removed after migration) -->
+    <menuitem id="menu_feeding_users"
+              name="Users (Legacy)"
+              parent="menu_feeding_configuration"
+              action="action_user"
+              sequence="90"/>
 
 </odoo>

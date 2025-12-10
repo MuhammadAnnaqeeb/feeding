@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Hospital Sector List View -->
+        <record id="view_feeding_hospital_sector_list" model="ir.ui.view">
+            <field name="name">feeding.hospital.sector.list</field>
+            <field name="model">feeding.hospital.sector</field>
+            <field name="arch" type="xml">
+                <list string="Hospital Sectors">
+                    <field name="hospital_id"/>
+                    <field name="sector_id"/>
+                    <field name="hospital_name_ar"/>
+                    <field name="hospital_name_en" optional="hide"/>
+                    <field name="database_name" optional="hide"/>
+                    <field name="employee_count"/>
+                    <field name="fingerprint_log_count"/>
+                    <field name="active" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Hospital Sector Form View -->
+        <record id="view_feeding_hospital_sector_form" model="ir.ui.view">
+            <field name="name">feeding.hospital.sector.form</field>
+            <field name="model">feeding.hospital.sector</field>
+            <field name="arch" type="xml">
+                <form string="Hospital Sector">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_employees"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-users">
+                                <field name="employee_count" widget="statinfo" string="Employees"/>
+                            </button>
+                            <button name="action_view_fingerprint_logs"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-hand-o-up">
+                                <field name="fingerprint_log_count" widget="statinfo" string="Logs"/>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="display_name" readonly="1"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group string="Relations">
+                                <field name="hospital_id"/>
+                                <field name="sector_id"/>
+                            </group>
+                            <group string="Legacy Data">
+                                <field name="hospital_name_ar"/>
+                                <field name="hospital_name_en"/>
+                                <field name="database_name"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="created_at" readonly="1"/>
+                                <field name="updated_at" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Hospital Sector Action -->
+        <record id="action_feeding_hospital_sector" model="ir.actions.act_window">
+            <field name="name">Hospital Sectors</field>
+            <field name="res_model">feeding.hospital.sector</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create your first hospital sector
+                </p>
+                <p>
+                    Hospital sectors represent departments within hospitals.
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

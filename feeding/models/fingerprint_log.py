@@ -3,20 +3,39 @@ from odoo import models, fields, api
 
 class FingerprintLog(models.Model):
     _name = 'feeding.fingerprint.log'
-    _description = 'Fingerprint Log (MSSQL Foreign Table)'
-    _auto = False  # Don't create table - use existing foreign table
-    _table = 'fingerprint_logs_with_national_id'  # Map to PostgreSQL foreign table
+    _description = 'Fingerprint Log'
+    # FDW configuration removed - Odoo now creates/manages this table
+    # FDW foreign table 'fingerprint_logs_with_national_id' kept for ETL
     _order = 'check_time desc'
     
-    hospital_id = fields.Integer(string='Hospital ID', readonly=True)
-    badge_number = fields.Char(string='Badge Number', readonly=True)
-    person_name = fields.Char(string='Person Name', readonly=True)
-    check_time = fields.Datetime(string='Check Time', readonly=True)
-    check_type = fields.Char(string='Check Type', readonly=True)
-    device_sn = fields.Char(string='Device Serial', readonly=True)
-    created_at = fields.Datetime(string='Created At', readonly=True)
-    updated_at = fields.Datetime(string='Updated At', readonly=True)
-    national_id = fields.Char(string='National ID', readonly=True)
+    # Legacy field kept for ETL/migration compatibility
+    hospital_id = fields.Integer(string='Hospital ID (Legacy)', index=True)
+    
+    # Proper Many2one relations
+    hospital_sector_id = fields.Many2one(
+        'feeding.hospital.sector',
+        string='Hospital Sector',
+        ondelete='set null',
+        index=True,
+        help='Hospital sector where this fingerprint was recorded'
+    )
+    
+    employee_id = fields.Many2one(
+        'feeding.employee',
+        string='Employee',
+        ondelete='set null',
+        index=True,
+        help='Employee who recorded this fingerprint'
+    )
+    
+    badge_number = fields.Char(string='Badge Number', index=True)
+    person_name = fields.Char(string='Person Name')
+    check_time = fields.Datetime(string='Check Time', index=True)
+    check_type = fields.Char(string='Check Type')
+    device_sn = fields.Char(string='Device Serial')
+    created_at = fields.Datetime(string='Created At', default=fields.Datetime.now)
+    updated_at = fields.Datetime(string='Updated At')
+    national_id = fields.Char(string='National ID')
 
     
     # Computed fields
@@ -36,13 +55,15 @@ class FingerprintLog(models.Model):
                 record.check_type or 'Unknown'
             )
     
-    def name_get(self):
-        """Override name_get for better display"""
-        result = []
+    # Display name for record identification
+    display_name = fields.Char(compute='_compute_display_name', store=False)
+    
+    @api.depends('person_name', 'check_time')
+    def _compute_display_name(self):
+        """Compute display name for better record identification"""
         for record in self:
-            name = f"{record.person_name} - {record.check_time.strftime('%Y-%m-%d %H:%M') if record.check_time else 'N/A'}"
-            result.append((record.id, name))
-        return result
+            check_time_str = record.check_time.strftime('%Y-%m-%d %H:%M') if record.check_time else 'N/A'
+            record.display_name = f"{record.person_name} - {check_time_str}"
 
     
     

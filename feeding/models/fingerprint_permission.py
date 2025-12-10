@@ -35,7 +35,7 @@ class FingerprintPermission(models.Model):
     )
     
     employee_ids = fields.Many2many(
-        'feeding.user',
+        'feeding.employee',
         string='Employees',
         help='Select specific employees for this permission'
     )
@@ -75,15 +75,12 @@ class FingerprintPermission(models.Model):
     
     @api.model
     def _get_hospital_selection(self):
-        """Get list of hospitals for selection dropdown"""
-        #TODO: switch from SQL query to ORM
-        self.env.cr.execute("""
-            SELECT id, hospital_name_ar, hospital_name_en 
-            FROM hospitals 
-            ORDER BY hospital_name_ar
-        """)
-        results = self.env.cr.fetchall()
-        return [(str(r[0]), r[1] or r[2] or f'Hospital {r[0]}') for r in results]
+        """Get list of hospitals for selection dropdown using ORM"""
+        hospitals = self.env['feeding.hospital'].search([], order='hospital_name_ar')
+        return [
+            (str(h.id), h.hospital_name_ar or h.hospital_name_en or f'Hospital {h.id}')
+            for h in hospitals
+        ]
     
     @api.onchange('hospital_id_selection')
     def _onchange_hospital_id_selection(self):
@@ -93,20 +90,13 @@ class FingerprintPermission(models.Model):
     
     @api.depends('hospital_id')
     def _compute_hospital_name(self):
-        """Get hospital name from feeding.hospital model"""
-        #TODO: switch from SQL query to ORM
+        """Get hospital name from feeding.hospital model using ORM"""
+        Hospital = self.env['feeding.hospital']
         for record in self:
             if record.hospital_id:
-                # Query the foreign table to get hospital name
-                self.env.cr.execute("""
-                    SELECT hospital_name_ar, hospital_name_en 
-                    FROM hospitals 
-                    WHERE id = %s
-                    LIMIT 1
-                """, (record.hospital_id,))
-                result = self.env.cr.fetchone()
-                if result:
-                    record.hospital_name = result[0] or result[1] or 'Unknown'
+                hospital = Hospital.browse(record.hospital_id)
+                if hospital.exists():
+                    record.hospital_name = hospital.hospital_name_ar or hospital.hospital_name_en or 'Unknown'
                 else:
                     record.hospital_name = 'Unknown'
             else:
@@ -160,7 +150,7 @@ class FingerprintPermission(models.Model):
         # Check for specific employee permission via Many2many
         # We need to find if there's any permission record for this user/hospital
         # that includes the employee with this badge_number
-        employee = self.env['feeding.user'].search([('badge_number', '=', badge_number)], limit=1)
+        employee = self.env['feeding.employee'].search([('badge_number', '=', badge_number)], limit=1)
         if not employee:
             return False
             
