@@ -42,9 +42,8 @@ class HospitalSector(models.Model):
     updated_at = fields.Datetime(string='Updated At')
     
     # Relations to employees
-    employee_ids = fields.One2many(
+    employee_ids = fields.Many2many(
         'feeding.employee',
-        'hospital_sector_id',
         string='Employees'
     )
     

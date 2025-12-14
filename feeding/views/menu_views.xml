@@ -76,6 +76,13 @@
               action="action_fingerprint_summary"
               sequence="40"/>
 
+    <!-- Attendance Calculator Menu -->
+    <menuitem id="menu_feeding_attendance_calculator"
+              name="Attendance Calculator"
+              parent="menu_feeding_root"
+              action="action_feeding_attendance_calculator"
+              sequence="50"/>
+
     <!-- Configuration Menu -->
     <menuitem id="menu_feeding_configuration"
               name="Configuration"

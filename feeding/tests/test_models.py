@@ -41,13 +41,16 @@ class FeedingTestCase(TransactionCase):
             'person_name': 'Test Employee',
             'national_id': '12345678901234',
             'employee_type': 'daily',
-            'hospital_sector_id': self.test_hospital_sector.id,
+            'hospital_sector_ids': [self.test_hospital_sector.id],
         }
         vals.update(kwargs)
         return self.env['feeding.employee'].create(vals)
+
+
+    # no one should be allowed to create fingerprint log except for testing
     
     def create_test_fingerprint_log(self, employee=None, **kwargs):
-        """Helper to create a test fingerprint log."""
+        #Helper to create a test fingerprint log.
         from datetime import datetime
         vals = {
             'badge_number': employee.badge_number if employee else 'TEST001',
@@ -61,3 +64,4 @@ class FeedingTestCase(TransactionCase):
             vals['hospital_sector_id'] = employee.hospital_sector_id.id
         vals.update(kwargs)
         return self.env['feeding.fingerprint.log'].create(vals)
+    

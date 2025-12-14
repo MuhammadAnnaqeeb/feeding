@@ -48,7 +48,7 @@ After installation:
 For issues or questions, contact your system administrator.
 
 ## Project Structure
-- `odoo/` - Odoo 19 Community Edtion source code (do not modify ), the code is grabbed with git from https://github.com/odoo/odoo/tree/19.0 with depth of 1 most commonly to save bandwidth.
+- `odoo/` - Odoo 18 Community Edtion source code (do not modify ), the code is grabbed with git from https://github.com/odoo/odoo/tree/18.0 with depth of 1 most commonly to save bandwidth.
 - `custom-addons/` - Our custom Odoo modules
 - Module in development: `feeding`
 - `SQLQueriesForFeeding/` - SQL queries for feeding module
@@ -59,10 +59,10 @@ For issues or questions, contact your system administrator.
 
 
 ## Tech Stack
-- Odoo 19 Community Edition
-- Python 3.x (system Python, no venv) ranges from python 3.10 to 3.14
+- Odoo 19 8Community Edition
+- Python 3.x (system Python, no venv) ranges from python 3.10.12 to 3.14
 - PostgreSQL database 18.1
-- MSSQL database 2022
+- MSSQL database 2022 or later
 - PostgreSQL TDS_FDW extension (Deprecated,To be removed)
 - pgloader (To be added)
 

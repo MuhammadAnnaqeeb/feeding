@@ -38,6 +38,7 @@
         'views/fingerprint_summary_views.xml',
         'views/fingerprint_permission_views.xml',
         'views/fingerprint_report_wizard_views.xml',
+        'views/attendance_calculator_views.xml',
         # Legacy views (to be removed after migration)
         'views/user_views.xml',
         # Reports

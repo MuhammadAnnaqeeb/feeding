@@ -17,16 +17,17 @@ class FingerprintSummary(models.Model):
     _order = 'hospital_id asc'
     
     
-    hospital_id = fields.Integer(string='Hospital ID', readonly=True) 
-    badge_number = fields.Char(string='Badge Number', readonly=True)
-    person_name = fields.Char(string='Person Name', readonly=True)
-    check_times = fields.Char(string='Check Times', readonly=True)
-    national_id = fields.Char(string='National ID', readonly=True)
-    hospital_name_en = fields.Char(string='Hospital Name English', readonly= True)
-    hospital_name_ar = fields.Char(string = 'Hospital Name Arabic', readonly=True)
-    verify_code = fields.Char(string = 'Verify Code', readonly= True)
-    verification_method = fields.Char(string = 'Verification Method', readonly=True)
-    date_only = fields.Date(string='Date', readonly=True)
+    hospital_id = fields.Integer(string='Hospital ID') 
+    badge_number = fields.Char(string='Badge Number')
+    person_name = fields.Char(string='Person Name')
+    check_times = fields.Char(string='Check Times')
+    national_id = fields.Char(string='National ID')
+    hospital_name_en = fields.Char(string='Hospital Name English')
+    hospital_name_ar = fields.Char(string = 'Hospital Name Arabic')
+    verify_code = fields.Char(string = 'Verify Code')
+    verification_method = fields.Char(string = 'Verification Method')
+    date_only = fields.Date(string='Date')
+
     
     
     # Computed fields

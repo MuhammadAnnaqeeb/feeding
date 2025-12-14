@@ -23,7 +23,7 @@ class TestEmployee(FeedingTestCase):
     
     def test_employee_types(self):
         """Test different employee types can be created."""
-        for emp_type in ['daily', 'primary', 'doctor']:
+        for emp_type in ['daily', 'primary', 'internship_doctor']:
             employee = self.create_test_employee(
                 badge_number=f'EMP_{emp_type}',
                 person_name=f'{emp_type.title()} Employee',

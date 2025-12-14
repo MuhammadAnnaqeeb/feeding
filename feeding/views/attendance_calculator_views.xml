@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Attendance Calculator List View -->
+        <record id="view_feeding_attendance_calculator_list" model="ir.ui.view">
+            <field name="name">feeding.attendance.calculator.list</field>
+            <field name="model">feeding.attendance.calculator</field>
+            <field name="arch" type="xml">
+                <list string="Attendance Records" create="1" edit="1">
+                    <field name="date"/>
+                    <field name="employee_id"/>
+                    <field name="shift_type"/>
+                    <field name="first_check_in" widget="datetime"/>
+                    <field name="last_check_out" widget="datetime"/>
+                    <field name="total_hours" widget="float_time"/>
+                    <field name="required_hours" widget="float_time"/>
+                    <field name="late_minutes"/>
+                    <field name="early_minutes"/>
+                    <field name="eligible_for_meal" widget="boolean"/>
+                    <field name="excuse_used" optional="hide"/>
+                    <field name="absence_day_fraction" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Attendance Calculator Form View -->
+        <record id="view_feeding_attendance_calculator_form" model="ir.ui.view">
+            <field name="name">feeding.attendance.calculator.form</field>
+            <field name="model">feeding.attendance.calculator</field>
+            <field name="arch" type="xml">
+                <form string="Attendance Record">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="employee_id" readonly="1"/>
+                            </h1>
+                            <h2>
+                                <field name="date"/>
+                            </h2>
+                        </div>
+                        
+                        <group>
+                            <group string="Shift Information">
+                                <field name="shift_type"/>
+                                <field name="required_hours" widget="float_time"/>
+                            </group>
+                            <group string="Attendance Times">
+                                <field name="first_check_in" readonly="1"/>
+                                <field name="last_check_out" readonly="1"/>
+                                <field name="total_hours" widget="float_time" readonly="1"/>
+                            </group>
+                        </group>
+                        
+                        <group>
+                            <group string="Late/Early">
+                                <field name="late_minutes"/>
+                                <field name="early_minutes"/>
+                                <field name="late_hours_counted"/>
+                            </group>
+                            <group string="Excuses &amp; Absence">
+                                <field name="excuse_used"/>
+                                <field name="absence_day_fraction"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Meal Eligibility">
+                            <field name="eligible_for_meal"/>
+                            <field name="meal_eligibility_reason"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Attendance Calculator Search View -->
+        <record id="view_feeding_attendance_calculator_search" model="ir.ui.view">
+            <field name="name">feeding.attendance.calculator.search</field>
+            <field name="model">feeding.attendance.calculator</field>
+            <field name="arch" type="xml">
+                <search string="Search Attendance">
+                    <field name="employee_id"/>
+                    <field name="date"/>
+                    <separator/>
+                    <filter name="eligible" string="Meal Eligible" domain="[('eligible_for_meal', '=', True)]"/>
+                    <filter name="not_eligible" string="Not Eligible" domain="[('eligible_for_meal', '=', False)]"/>
+                    <separator/>
+                    <filter name="day_shift" string="Day Shifts" domain="[('shift_type', 'in', ['day_6h', 'day_9h', 'day_12h'])]"/>
+                    <filter name="night_shift" string="Night Shifts" domain="[('shift_type', '=', 'night_12h')]"/>
+                    <separator/>
+                    <filter name="today" string="Today" domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter name="week" string="This Week" domain="[('date', '>=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                    <filter name="month" string="This Month" domain="[('date', '>=', context_today().strftime('%Y-%m-01'))]"/>
+                    <group expand="0" string="Group By">
+                        <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                        <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
+                        <filter name="group_shift" string="Shift Type" context="{'group_by': 'shift_type'}"/>
+                        <filter name="group_eligible" string="Meal Eligible" context="{'group_by': 'eligible_for_meal'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Attendance Calculator Action -->
+        <record id="action_feeding_attendance_calculator" model="ir.actions.act_window">
+            <field name="name">Attendance Calculator</field>
+            <field name="res_model">feeding.attendance.calculator</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_feeding_attendance_calculator_search"/>
+            <field name="context">{'search_default_today': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No attendance records found
+                </p>
+                <p>
+                    Attendance records are calculated from fingerprint logs.
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

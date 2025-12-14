@@ -29,13 +29,13 @@ class FingerprintLog(models.Model):
     )
     
     badge_number = fields.Char(string='Badge Number', index=True)
-    person_name = fields.Char(string='Person Name')
+    person_name = fields.Char(string='Person Name', index=True)
     check_time = fields.Datetime(string='Check Time', index=True)
-    check_type = fields.Char(string='Check Type')
-    device_sn = fields.Char(string='Device Serial')
-    created_at = fields.Datetime(string='Created At', default=fields.Datetime.now)
-    updated_at = fields.Datetime(string='Updated At')
-    national_id = fields.Char(string='National ID')
+    check_type = fields.Char(string='Check Type',index=True)
+    device_sn = fields.Char(string='Device Serial',index=True)
+    created_at = fields.Datetime(string='Created At', default=fields.Datetime.now,index=True)
+    updated_at = fields.Datetime(string='Updated At',index=True)
+    national_id = fields.Char(string='National ID',index=True)
 
     
     # Computed fields

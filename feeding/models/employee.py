@@ -20,7 +20,7 @@ class Employee(models.Model):
     employee_type = fields.Selection([
         ('daily', 'Daily Employee'),
         ('primary', 'Primary Employee'),
-        ('doctor', 'Doctor'),
+        ('internship_doctor', 'Internship Doctor'),
     ], string='Employee Type', required=True, default='daily')
     
     # Link to Odoo user (optional)
@@ -32,7 +32,7 @@ class Employee(models.Model):
     )
     
     # Relations to hospital structure
-    hospital_sector_id = fields.Many2one(
+    hospital_sector_ids = fields.Many2many(
         'feeding.hospital.sector',
         string='Hospital Sector',
         ondelete='set null',
@@ -42,7 +42,6 @@ class Employee(models.Model):
     sector_id = fields.Many2one(
         'feeding.sector',
         string='Sector Type',
-        related='hospital_sector_id.sector_id',
         store=True,
         readonly=True,
         help='Employee category (doctors, nurses, etc.)'
@@ -50,9 +49,6 @@ class Employee(models.Model):
     
     hospital_ids = fields.Many2many(
         'feeding.hospital',
-        'feeding_employee_hospital_rel',
-        'employee_id',
-        'hospital_id',
         string='Hospitals',
         help='All hospitals this employee works at'
     )
@@ -137,6 +133,6 @@ class Employee(models.Model):
         }
     
     _sql_constraints = [
-        ('badge_number_uniq', 'unique(badge_number, hospital_sector_id)',
-         'Badge number must be unique within a hospital sector!'),
+        ('badge_number_uniq', 'unique(badge_number)',
+         'Badge number must be unique!'),
     ]

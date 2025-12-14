@@ -9,9 +9,9 @@
                 <list string="Employees" multi_edit="1">
                     <field name="badge_number"/>
                     <field name="person_name"/>
-                    <field name="national_id" optional="hide"/>
+                    <field name="national_id"/>
                     <field name="employee_type"/>
-                    <field name="hospital_sector_id"/>
+                    <field name="hospital_sector_ids" optional="hide"/>
                     <field name="sector_id" optional="hide"/>
                     <field name="odoo_user_id" optional="hide"/>
                     <field name="fingerprint_log_count"/>
@@ -49,7 +49,7 @@
                                 <field name="employee_type"/>
                             </group>
                             <group string="Organization">
-                                <field name="hospital_sector_id"/>
+                                <field name="hospital_sector_ids" widget="many2many_tags"/>
                                 <field name="sector_id" readonly="1"/>
                                 <field name="hospital_ids" widget="many2many_tags"/>
                             </group>
@@ -89,13 +89,12 @@
                     <separator/>
                     <filter name="daily" string="Daily Employees" domain="[('employee_type', '=', 'daily')]"/>
                     <filter name="primary" string="Primary Employees" domain="[('employee_type', '=', 'primary')]"/>
-                    <filter name="doctor" string="Doctors" domain="[('employee_type', '=', 'doctor')]"/>
+                    <filter name="internship_doctor" string="Internship Doctors" domain="[('employee_type', '=', 'internship_doctor')]"/>
                     <separator/>
                     <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
                     <group expand="0" string="Group By">
                         <filter name="group_type" string="Employee Type" context="{'group_by': 'employee_type'}"/>
                         <filter name="group_sector" string="Sector" context="{'group_by': 'sector_id'}"/>
-                        <filter name="group_hospital_sector" string="Hospital Sector" context="{'group_by': 'hospital_sector_id'}"/>
                     </group>
                 </search>
             </field>
