@@ -33,8 +33,8 @@ TABLE_MAPPINGS = {
     ),
     'user_info': (
         'feeding_employee',
-        'id',
-        ['person_name', 'national_id', 'badge_number']
+        'badge_number',
+        ['person_name', 'national_id']
     ),
 }
 
