@@ -19,7 +19,6 @@ class HospitalSector(models.Model):
     hospital_id = fields.Many2one(
         'feeding.hospital',
         string='Hospital',
-        required=True,
         ondelete='cascade',
         help='Parent hospital this sector belongs to'
     )
@@ -27,7 +26,6 @@ class HospitalSector(models.Model):
     sector_id = fields.Many2one(
         'feeding.sector',
         string='Sector Type',
-        required=True,
         ondelete='restrict',
         help='Category of employees (doctors, nurses, etc.)'
     )

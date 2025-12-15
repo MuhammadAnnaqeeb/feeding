@@ -32,7 +32,7 @@ class Employee(models.Model):
     )
     
     # Relations to hospital structure
-    hospital_sector_ids = fields.Many2many(
+    hospital_sector_id = fields.Many2one(
         'feeding.hospital.sector',
         string='Hospital Sector',
         ondelete='set null',
