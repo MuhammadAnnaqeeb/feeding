@@ -21,7 +21,7 @@ class Employee(models.Model):
         ('daily', 'Daily Employee'),
         ('primary', 'Primary Employee'),
         ('internship_doctor', 'Internship Doctor'),
-    ], string='Employee Type', required=True, default='daily')
+    ], string='Employee Type',  default='daily')
     
     # Link to Odoo user (optional)
     odoo_user_id = fields.Many2one(

@@ -1,0 +1,1 @@
+I modified the rules in `custom_addons\feeding\models\attendance_calculator.py` to fi

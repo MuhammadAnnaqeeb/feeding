@@ -92,7 +92,6 @@ class AttendanceCalculator(models.Model):
 
     early_hours_counted = fields.Float(
         string='Early Hours Counted',
-        compute='_compute_early_hours_counted',
         store=True,
         help='Hours to count toward absence (for primary employees: 1-3 hours)'
     )
