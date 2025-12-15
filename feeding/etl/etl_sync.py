@@ -24,7 +24,7 @@ TABLE_MAPPINGS = {
         'feeding_fingerprint_log',
         'id',
         ['hospital_id', 'badge_number', 'person_name', 'check_time', 
-         'check_type', 'device_sn', 'national_id', 'created_at']
+         'check_type', 'device_sn', 'created_at']
     ),
     'hospitals': (
         'feeding_hospital_sector',
