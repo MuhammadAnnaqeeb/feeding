@@ -11,7 +11,7 @@
                     <field name="person_name"/>
                     <field name="national_id"/>
                     <field name="employee_type"/>
-                    <field name="hospital_sector_ids" optional="hide"/>
+                    <field name="hospital_sector_id" optional="hide"/>
                     <field name="sector_id" optional="hide"/>
                     <field name="odoo_user_id" optional="hide"/>
                     <field name="fingerprint_log_count"/>
@@ -49,7 +49,7 @@
                                 <field name="employee_type"/>
                             </group>
                             <group string="Organization">
-                                <field name="hospital_sector_ids" widget="many2many_tags"/>
+                                <field name="hospital_sector_id" widget="many2many_tags"/>
                                 <field name="sector_id" readonly="1"/>
                                 <field name="hospital_ids" widget="many2many_tags"/>
                             </group>
@@ -85,7 +85,7 @@
                     <field name="person_name"/>
                     <field name="badge_number"/>
                     <field name="national_id"/>
-                    <field name="hospital_sector_ids"/>
+                    <field name="hospital_sector_id"/>
                     <separator/>
                     <filter name="daily" string="Daily Employees" domain="[('employee_type', '=', 'daily')]"/>
                     <filter name="primary" string="Primary Employees" domain="[('employee_type', '=', 'primary')]"/>
