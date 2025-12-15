@@ -1,0 +1,8 @@
+# Sync fingerprint logs every day at 10:30 am
+30 10 * * * /opt/odoo/scripts/etl_sync.py >> /var/log/etl_sync.log 2>&1
+
+# Full backup before daily sync at 10:00 am
+0 10 * * * /opt/odoo/scripts/backup_before_etl.sh
+
+# Reset monthly excuse counters on 1st of month
+0 0 1 * * psql feeding -c "UPDATE feeding_employee SET monthly_excuses_used = 0"

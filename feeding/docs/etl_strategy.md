@@ -110,7 +110,7 @@ echo "Restore complete"
 
 ## ETL Sync Script (Python)
 
-Save as `scripts/etl_sync.py`:
+Save as `etl/etl_sync.py`:
 
 ```python
 #!/usr/bin/env python3
