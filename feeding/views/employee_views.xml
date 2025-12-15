@@ -85,7 +85,7 @@
                     <field name="person_name"/>
                     <field name="badge_number"/>
                     <field name="national_id"/>
-                    <field name="hospital_sector_id"/>
+                    <field name="hospital_sector_ids"/>
                     <separator/>
                     <filter name="daily" string="Daily Employees" domain="[('employee_type', '=', 'daily')]"/>
                     <filter name="primary" string="Primary Employees" domain="[('employee_type', '=', 'primary')]"/>
