@@ -5,11 +5,12 @@
         <record id="action_fingerprint_attendance_report" model="ir.actions.report">
             <field name="name">Fingerprint Attendance Report</field>
             <field name="model">feeding.fingerprint.report.wizard</field>
-            <field name="report_type">qweb-html</field>
+            <field name="report_type">qweb-pdf</field>
             <field name="report_name">feeding.fingerprint_report_template</field>
             <field name="report_file">feeding.fingerprint_report_template</field>
             <field name="binding_model_id" ref="model_feeding_fingerprint_report_wizard"/>
             <field name="binding_type">report</field>
+            <field name="print_report_name">'Fingerprint_Report_' + object.hospital_name</field>
         </record>
         
         <!-- Simple Hello PDF Test Report -->

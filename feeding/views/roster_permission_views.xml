@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Roster Permission Views -->
+        
+        <!-- List View -->
+        <record id="view_roster_permission_list" model="ir.ui.view">
+            <field name="name">feeding.roster.permission.list</field>
+            <field name="model">feeding.roster.permission</field>
+            <field name="arch" type="xml">
+                <list string="Roster Permissions" create="true" edit="false" delete="true">
+                    <field name="user_id"/>
+                    <field name="hospital_name"/>
+                    <field name="employee_ids" widget="many2many_tags" optional="show"/>
+                    <field name="all_employees" widget="boolean_toggle"/>
+                    <field name="granted_by_id"/>
+                    <field name="granted_date"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+        
+        <!-- Form View -->
+        <record id="view_roster_permission_form" model="ir.ui.view">
+            <field name="name">feeding.roster.permission.form</field>
+            <field name="model">feeding.roster.permission</field>
+            <field name="arch" type="xml">
+                <form string="Roster Permission">
+                    <sheet>
+                        <group>
+                            <group string="Permission Details">
+                                <field name="user_id" options="{'no_create': True}"/>
+                                <field name="hospital_id_selection"/>
+                                <field name="hospital_id" invisible="1"/>
+                            </group>
+                            <group string="Scope">
+                                <field name="all_employees"/>
+                            </group>
+                        </group>
+                        
+                        <notebook invisible="all_employees">
+                            <page string="Employees" name="employees">
+                                <field name="employee_ids">
+                                    <list>
+                                        <field name="badge_number"/>
+                                        <field name="person_name"/>
+                                        <field name="employee_type"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                        
+                        <group>
+                            <group>
+                                <field name="granted_by_id" readonly="1"/>
+                                <field name="granted_date" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <!-- Search View -->
+        <record id="view_roster_permission_search" model="ir.ui.view">
+            <field name="name">feeding.roster.permission.search</field>
+            <field name="model">feeding.roster.permission</field>
+            <field name="arch" type="xml">
+                <search string="Search Roster Permissions">
+                    <field name="user_id"/>
+                    <field name="hospital_name"/>
+                    <separator/>
+                    <filter name="all_employees" string="All Employees" 
+                            domain="[('all_employees', '=', True)]"/>
+                    <filter name="specific" string="Specific Employees" 
+                            domain="[('all_employees', '=', False)]"/>
+                    <filter name="active" string="Active" 
+                            domain="[('active', '=', True)]"/>
+                    <group expand="0" string="Group By">
+                        <filter name="group_user" string="User" 
+                                context="{'group_by': 'user_id'}"/>
+                        <filter name="group_hospital" string="Hospital" 
+                                context="{'group_by': 'hospital_name'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+        
+        <!-- Action -->
+        <record id="action_roster_permission" model="ir.actions.act_window">
+            <field name="name">Roster Permissions</field>
+            <field name="res_model">feeding.roster.permission</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'search_default_active': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create a roster permission
+                </p>
+                <p>
+                    Assign users to add employees to the duty roster.
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

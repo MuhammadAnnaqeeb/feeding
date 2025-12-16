@@ -1,3 +1,8 @@
+# -*- coding: utf-8 -*-
+"""
+Fingerprint Report Wizard - generates PDF reports using on-the-fly summary computation.
+All SQL queries converted to ORM.
+"""
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError, AccessError
 
@@ -20,14 +25,17 @@ class FingerprintReportWizard(models.TransientModel):
     )
     
     employee_ids = fields.Many2many(
-        'feeding.user',
+        'feeding.employee',
         string='Employees',
         domain="[('id', 'in', allowed_employee_ids)]",
         help='Select specific employees. List is filtered by employees who have attendance logs in this hospital.'
     )
     
     allowed_employee_ids = fields.Many2many(
-        'feeding.user',
+        'feeding.employee',
+        'feeding_report_wizard_allowed_employee_rel',
+        'wizard_id',
+        'employee_id',
         string='Allowed Employees',
         compute='_compute_allowed_employees',
         help='Technical field to filter employees based on hospital'
@@ -49,20 +57,13 @@ class FingerprintReportWizard(models.TransientModel):
     
     @api.depends('hospital_id')
     def _compute_hospital_name(self):
-        """Get hospital name from feeding.hospital foreign table"""
+        """Get hospital name from feeding.hospital.sector using ORM"""
         for record in self:
             if record.hospital_id:
                 hospital_id_int = int(record.hospital_id)
-                #TODO: switch from SQL query to ORM
-                self.env.cr.execute("""
-                    SELECT hospital_name_ar, hospital_name_en 
-                    FROM hospitals 
-                    WHERE id = %s
-                    LIMIT 1
-                """, (hospital_id_int,))
-                result = self.env.cr.fetchone()
-                if result:
-                    record.hospital_name = result[0] or result[1] or 'Unknown'
+                hospital_sector = self.env['feeding.hospital.sector'].browse(hospital_id_int)
+                if hospital_sector.exists():
+                    record.hospital_name = hospital_sector.hospital_name_ar or hospital_sector.hospital_name_en or 'Unknown'
                 else:
                     record.hospital_name = 'Unknown'
             else:
@@ -70,22 +71,22 @@ class FingerprintReportWizard(models.TransientModel):
 
     @api.depends('hospital_id')
     def _compute_allowed_employees(self):
-        """Filter employees based on hospital logs"""
+        """Filter employees based on hospital logs using ORM"""
         for record in self:
             if record.hospital_id:
-                # Find employees who have logs in this hospital
-                #TODO: switch from SQL query to ORM
-                self.env.cr.execute("""
-                    SELECT DISTINCT badge_number 
-                    FROM fingerprint_logs 
-                    WHERE hospital_id = %s
-                """, (int(record.hospital_id),))
-                badges = [r[0] for r in self.env.cr.fetchall()]
+                hospital_id_int = int(record.hospital_id)
                 
-                #TODO: batch compute allowed employees
-                # Find users with these badge numbers
-                if badges:
-                    employees = self.env['feeding.user'].search([('badge_number', 'in', badges)])
+                # Find employees who have logs in this hospital using ORM
+                logs = self.env['feeding.fingerprint.log'].search([
+                    ('hospital_id', '=', hospital_id_int)
+                ], limit=10000)
+                
+                badge_numbers = list(set(logs.mapped('badge_number')))
+                
+                if badge_numbers:
+                    employees = self.env['feeding.employee'].search([
+                        ('badge_number', 'in', badge_numbers)
+                    ])
                     record.allowed_employee_ids = employees
                 else:
                     record.allowed_employee_ids = False
@@ -130,21 +131,18 @@ class FingerprintReportWizard(models.TransientModel):
         return permission_model.get_allowed_employees(self.env.user.id, int(self.hospital_id))
     
     def _get_report_data(self):
-        """Fetch fingerprint summary data for the report"""
+        """
+        Generate fingerprint summary data ON THE FLY for the report.
+        Uses generate_summary from fingerprint_summary model instead of querying stored data.
+        """
         self.ensure_one()
         
         # Check permissions
         self._check_user_permission()
         allowed_badges = self._get_allowed_badge_numbers()
         
-        # Build domain for fingerprint summary query
-        domain = [
-            ('hospital_id', '=', int(self.hospital_id)),
-            ('date_only', '>=', self.date_from),
-            ('date_only', '<=', self.date_to),
-        ]
-        
-        # Add badge number filter if not 'all'
+        # Determine badge numbers to include
+        badge_numbers = None
         if allowed_badges != 'all':
             if self.employee_ids:
                 # User specified specific employees
@@ -155,60 +153,58 @@ class FingerprintReportWizard(models.TransientModel):
                         raise AccessError(_(
                             'You do not have permission to view employee with badge number: %s'
                         ) % badge)
-                domain.append(('badge_number', 'in', requested_badges))
+                badge_numbers = list(requested_badges)
             else:
                 # Include all allowed employees
-                domain.append(('badge_number', 'in', allowed_badges))
+                badge_numbers = list(allowed_badges) if allowed_badges else None
         elif self.employee_ids:
             # User is admin but specified specific employees
-            requested_badges = self.employee_ids.mapped('badge_number')
-            domain.append(('badge_number', 'in', requested_badges))
+            badge_numbers = list(self.employee_ids.mapped('badge_number'))
         
-        # Query fingerprint summary
-        summary_records = self.env['feeding.fingerprint.summary'].search(
-            domain,
-            order='badge_number, date_only',
-            limit=1000  # Safety limit
+        # Generate summary ON THE FLY using the new method
+        summary_model = self.env['feeding.fingerprint.summary']
+        summary_data = summary_model.generate_summary(
+            hospital_ids=[int(self.hospital_id)],
+            badge_numbers=badge_numbers,
+            date_from=self.date_from,
+            date_to=self.date_to,
         )
         
-        return summary_records
+        return summary_data
     
     def action_generate_report(self):
         """Generate PDF report"""
         self.ensure_one()
         
-        # Get report data
+        # Get report data (generated on the fly)
         report_data = self._get_report_data()
         
         if not report_data:
             raise ValidationError(_('No fingerprint data found for the selected criteria'))
         
-        # Return report action
+        # Return report action with data
         return self.env.ref('feeding.action_fingerprint_attendance_report').report_action(
             self, 
             data={
                 'hospital_id': int(self.hospital_id),
                 'hospital_name': self.hospital_name,
-                'date_from': self.date_from,
-                'date_to': self.date_to,
+                'date_from': str(self.date_from),
+                'date_to': str(self.date_to),
                 'printed_by': self.env.user.name,
-                'printed_on': fields.Datetime.now(),
-                'report_lines': report_data.ids,
+                'printed_on': fields.Datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+                'summary_data': report_data,  # Pass summary data directly
             }
         )
     
     @api.model
     def get_hospital_selection(self):
-        """Get list of hospitals the current user can access"""
+        """Get list of hospitals the current user can access using ORM"""
+        HospitalSector = self.env['feeding.hospital.sector']
+        
         # Admin users can see all hospitals
-        # TODO: switch from SQL query to ORM
         if self.env.user.has_group('base.group_system') or \
            self.env.user.has_group('feeding.group_fingerprint_admin'):
-            self.env.cr.execute("""
-                SELECT id, hospital_name_ar, hospital_name_en 
-                FROM hospitals 
-                ORDER BY hospital_name_ar
-            """)
+            hospitals = HospitalSector.search([], order='hospital_name_ar')
         else:
             # Get hospitals user has permissions for
             permission_model = self.env['feeding.fingerprint.permission']
@@ -217,13 +213,9 @@ class FingerprintReportWizard(models.TransientModel):
             if not allowed_hospital_ids:
                 return []
             
-            # TODO: switch from SQL query to ORM
-            self.env.cr.execute("""
-                SELECT id, hospital_name_ar, hospital_name_en 
-                FROM hospitals 
-                WHERE id = ANY(%s)
-                ORDER BY hospital_name_ar
-            """, (allowed_hospital_ids,))
+            hospitals = HospitalSector.browse(allowed_hospital_ids)
         
-        results = self.env.cr.fetchall()
-        return [(str(r[0]), r[1] or r[2] or f'Hospital {r[0]}') for r in results]
+        return [
+            (str(h.id), h.hospital_name_ar or h.hospital_name_en or f'Hospital {h.id}')
+            for h in hospitals
+        ]

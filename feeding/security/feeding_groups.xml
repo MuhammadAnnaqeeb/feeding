@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Feeding Module Security Groups -->
+        
+        <!-- Ordering Groups -->
+        <record id="group_ordering_admin" model="res.groups">
+            <field name="name">Ordering Admin</field>
+            <field name="comment">Can manage order permissions and assign ordering rights to users</field>
+            <field name="category_id" ref="base.module_category_hidden"/>
+        </record>
+        
+        <record id="group_ordering_user" model="res.groups">
+            <field name="name">Ordering User</field>
+            <field name="comment">Can create food orders for assigned employees</field>
+            <field name="category_id" ref="base.module_category_hidden"/>
+        </record>
+        
+        <!-- Roster Groups -->
+        <record id="group_roster_admin" model="res.groups">
+            <field name="name">Roster Admin</field>
+            <field name="comment">Can manage roster permissions and assign roster rights to users</field>
+            <field name="category_id" ref="base.module_category_hidden"/>
+        </record>
+        
+        <record id="group_roster_entry" model="res.groups">
+            <field name="name">Roster Entry User</field>
+            <field name="comment">Can add employees to the duty roster</field>
+            <field name="category_id" ref="base.module_category_hidden"/>
+        </record>
+        
+        <!-- Cooking Admin -->
+        <record id="group_cooking_admin" model="res.groups">
+            <field name="name">Cooking Admin</field>
+            <field name="comment">Can confirm meal eligibility, change meal types, and manage exceptions</field>
+            <field name="category_id" ref="base.module_category_hidden"/>
+        </record>
+    </data>
+</odoo>

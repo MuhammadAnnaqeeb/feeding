@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Roster Views -->
+        
+        <!-- List View -->
+        <record id="view_roster_list" model="ir.ui.view">
+            <field name="name">feeding.roster.list</field>
+            <field name="model">feeding.roster</field>
+            <field name="arch" type="xml">
+                <list string="Duty Roster" create="true" edit="true">
+                    <field name="date"/>
+                    <field name="employee_id"/>
+                    <field name="hospital_sector_id" optional="show"/>
+                    <field name="shift_type"/>
+                    <field name="roster_type" widget="badge"/>
+                    <field name="added_by_id" optional="hide"/>
+                </list>
+            </field>
+        </record>
+        
+        <!-- Form View -->
+        <record id="view_roster_form" model="ir.ui.view">
+            <field name="name">feeding.roster.form</field>
+            <field name="model">feeding.roster</field>
+            <field name="arch" type="xml">
+                <form string="Roster Entry">
+                    <sheet>
+                        <group>
+                            <group string="Roster Details">
+                                <field name="employee_id"/>
+                                <field name="hospital_sector_id" readonly="1"/>
+                                <field name="date"/>
+                            </group>
+                            <group string="Shift">
+                                <field name="shift_type"/>
+                                <field name="roster_type"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="notes"/>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="added_by_id" readonly="1"/>
+                                <field name="added_date" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <!-- Search View -->
+        <record id="view_roster_search" model="ir.ui.view">
+            <field name="name">feeding.roster.search</field>
+            <field name="model">feeding.roster</field>
+            <field name="arch" type="xml">
+                <search string="Search Roster">
+                    <field name="employee_id"/>
+                    <field name="hospital_sector_id"/>
+                    <field name="date"/>
+                    <separator/>
+                    <filter name="today" string="Today" 
+                            domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter name="main_roster" string="Main Roster" 
+                            domain="[('roster_type', '=', 'main')]"/>
+                    <filter name="additional" string="Additional" 
+                            domain="[('roster_type', '=', 'additional')]"/>
+                    <separator/>
+                    <filter name="day_shift" string="Day Shift" 
+                            domain="[('shift_type', '=', 'day')]"/>
+                    <filter name="night_shift" string="Night Shift" 
+                            domain="[('shift_type', '=', 'night')]"/>
+                    <filter name="24h" string="24 Hours" 
+                            domain="[('shift_type', '=', '24h')]"/>
+                    <group expand="0" string="Group By">
+                        <filter name="group_date" string="Date" 
+                                context="{'group_by': 'date'}"/>
+                        <filter name="group_hospital" string="Hospital" 
+                                context="{'group_by': 'hospital_sector_id'}"/>
+                        <filter name="group_shift" string="Shift" 
+                                context="{'group_by': 'shift_type'}"/>
+                        <filter name="group_type" string="Roster Type" 
+                                context="{'group_by': 'roster_type'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+        
+        <!-- Action -->
+        <record id="action_roster" model="ir.actions.act_window">
+            <field name="name">Duty Roster</field>
+            <field name="res_model">feeding.roster</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'search_default_today': 1, 'search_default_main_roster': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Add employees to the roster
+                </p>
+                <p>
+                    Only employees on the main duty roster deserve meals.
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -18,3 +18,11 @@ access_feeding_fingerprint_report_wizard_viewer,feeding.fingerprint.report.wizar
 access_feeding_fingerprint_report_wizard_admin,feeding.fingerprint.report.wizard.admin,model_feeding_fingerprint_report_wizard,group_fingerprint_admin,1,1,1,1
 access_feeding_attendance_calculator_user,feeding.attendance.calculator.user,model_feeding_attendance_calculator,base.group_user,1,0,0,0
 access_feeding_attendance_calculator_manager,feeding.attendance.calculator.manager,model_feeding_attendance_calculator,base.group_system,1,1,1,1
+access_feeding_food_order_user,feeding.food.order.user,model_feeding_food_order,group_ordering_user,1,1,1,0
+access_feeding_food_order_admin,feeding.food.order.admin,model_feeding_food_order,group_cooking_admin,1,1,1,1
+access_feeding_order_permission_user,feeding.order.permission.user,model_feeding_order_permission,base.group_user,1,0,0,0
+access_feeding_order_permission_admin,feeding.order.permission.admin,model_feeding_order_permission,group_ordering_admin,1,1,1,1
+access_feeding_roster_user,feeding.roster.user,model_feeding_roster,group_roster_entry,1,1,1,0
+access_feeding_roster_admin,feeding.roster.admin,model_feeding_roster,group_roster_admin,1,1,1,1
+access_feeding_roster_permission_user,feeding.roster.permission.user,model_feeding_roster_permission,base.group_user,1,0,0,0
+access_feeding_roster_permission_admin,feeding.roster.permission.admin,model_feeding_roster_permission,group_roster_admin,1,1,1,1

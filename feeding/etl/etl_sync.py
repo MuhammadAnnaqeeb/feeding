@@ -2,6 +2,8 @@
 """
 ETL Sync Script: Sync data from FDW foreign tables to Odoo-managed tables.
 Run periodically via cron.
+
+Fixed to handle duplicate keys in source data by using DISTINCT.
 """
 import psycopg2
 from datetime import datetime
@@ -18,54 +20,98 @@ DB_CONFIG = {
 }
 
 # Foreign table -> Odoo table mapping
+# Format: source_table: (target_table, primary_key, columns, use_distinct, group_by_for_dedup)
+# default_values: dict of column->value to set for columns not in source (e.g., active=TRUE for Odoo visibility)
 TABLE_MAPPINGS = {
-    # FDW table: (Odoo table, primary key, columns to sync)
-    'fingerprint_logs': (
-        'feeding_fingerprint_log',
-        'id',
-        ['hospital_id', 'badge_number', 'person_name', 'check_time', 
-         'check_type', 'device_sn', 'created_at']
-    ),
-    'hospitals': (
-        'feeding_hospital_sector',
-        'id',
-        ['hospital_name_en', 'hospital_name_ar', 'database_name', 'created_at']
-    ),
-    'user_info': (
-        'feeding_employee',
-        'badge_number',
-        ['person_name', 'national_id']
-    ),
+    'fingerprint_logs': {
+        'target': 'feeding_fingerprint_log',
+        'pk': 'id',
+        'columns': ['hospital_id', 'badge_number', 'person_name', 'check_time', 
+                   'check_type', 'device_sn', 'created_at'],
+        'distinct': False,
+        'dedup_query': None,
+        'default_values': {},
+    },
+    'hospitals': {
+        'target': 'feeding_hospital_sector',
+        'pk': 'id',
+        'columns': ['hospital_name_en', 'hospital_name_ar', 'database_name', 'created_at'],
+        'distinct': False,
+        'dedup_query': None,
+        # IMPORTANT: active must be TRUE for records to be visible in Odoo
+        'default_values': {'active': 'TRUE'},
+    },
+    'user_info': {
+        'target': 'feeding_employee',
+        'pk': 'badge_number',
+        'columns': ['person_name', 'national_id'],
+        'distinct': True,
+        # Handle duplicates by taking the first record with non-null national_id
+        'dedup_query': """
+            SELECT DISTINCT ON (badge_number) 
+                badge_number, person_name, national_id, TRUE AS active
+            FROM user_info
+            ORDER BY badge_number, 
+                     (CASE WHEN national_id IS NOT NULL THEN 0 ELSE 1 END),
+                     person_name
+        """,
+        # IMPORTANT: active must be TRUE for records to be visible in Odoo
+        'default_values': {'active': 'TRUE'},
+    },
 }
 
 
-def sync_table(conn, fdw_table, odoo_table, pk, columns):
+def sync_table(conn, source_table, config):
     """Sync a single table from FDW to Odoo."""
+    target_table = config['target']
+    pk = config['pk']
+    columns = config['columns']
+    dedup_query = config.get('dedup_query')
+    default_values = config.get('default_values', {})
+    
     with conn.cursor() as cur:
         # Get count for logging
-        # this will retrieve the whole table from mssql due to limitation in tds_fdw
-        cur.execute(f"SELECT COUNT(*) FROM {fdw_table}") 
-        fdw_count = cur.fetchone()[0]
+        cur.execute(f"SELECT COUNT(*) FROM {source_table}")
+        source_count = cur.fetchone()[0]
         
-        cur.execute(f"SELECT COUNT(*) FROM {odoo_table}")
-        odoo_count = cur.fetchone()[0]
+        cur.execute(f"SELECT COUNT(*) FROM {target_table}")
+        target_count = cur.fetchone()[0]
         
-        logger.info(f"{fdw_table}: {fdw_count} rows -> {odoo_table}: {odoo_count} rows")
+        logger.info(f"{source_table}: {source_count} rows -> {target_table}: {target_count} rows")
         
-        # Upsert: Insert or update based on primary key
-        cols_str = ', '.join(columns)
-        placeholders = ', '.join([f'%({c})s' for c in columns])
-        update_set = ', '.join([f'{c} = EXCLUDED.{c}' for c in columns])
+        # Build column strings - include default value columns
+        all_columns = columns + list(default_values.keys())
+        cols_str = ', '.join(all_columns)
         
-        upsert_sql = f"""
-            INSERT INTO {odoo_table} ({pk}, {cols_str})
-            SELECT {pk}, {cols_str} FROM {fdw_table}
-            ON CONFLICT ({pk}) DO UPDATE SET {update_set}
-        """
+        # Build update set - update all columns including defaults
+        update_set = ', '.join([f'{c} = EXCLUDED.{c}' for c in all_columns])
+        
+        # Build select columns - use default values for columns not in source
+        if default_values:
+            select_cols = columns + [f'{v} AS {k}' for k, v in default_values.items()]
+            select_cols_str = ', '.join(select_cols)
+        else:
+            select_cols_str = ', '.join(columns)
+        
+        if dedup_query:
+            # Use custom dedup query for tables with duplicates
+            # Note: dedup_query should include default columns like 'TRUE AS active'
+            upsert_sql = f"""
+                INSERT INTO {target_table} ({pk}, {cols_str})
+                {dedup_query}
+                ON CONFLICT ({pk}) DO UPDATE SET {update_set}
+            """
+        else:
+            # Standard upsert with default values
+            upsert_sql = f"""
+                INSERT INTO {target_table} ({pk}, {cols_str})
+                SELECT {pk}, {select_cols_str} FROM {source_table}
+                ON CONFLICT ({pk}) DO UPDATE SET {update_set}
+            """
         
         cur.execute(upsert_sql)
         synced = cur.rowcount
-        logger.info(f"Synced {synced} rows to {odoo_table}")
+        logger.info(f"Synced {synced} rows to {target_table}")
 
 
 def run_sync():
@@ -76,8 +122,8 @@ def run_sync():
     conn.autocommit = False
     
     try:
-        for fdw_table, (odoo_table, pk, columns) in TABLE_MAPPINGS.items():
-            sync_table(conn, fdw_table, odoo_table, pk, columns)
+        for source_table, config in TABLE_MAPPINGS.items():
+            sync_table(conn, source_table, config)
         
         conn.commit()
         logger.info("ETL sync complete - committed")

@@ -40,6 +40,13 @@ class FingerprintPermission(models.Model):
         help='Select specific employees for this permission'
     )
     
+    available_employee_ids = fields.Many2many(
+        'feeding.employee',
+        compute='_compute_available_employees',
+        string='Available Employees',
+        help='Employees with fingerprint logs in the selected hospital'
+    )
+    
     all_employees = fields.Boolean(
         string='All Employees',
         default=False,
@@ -76,11 +83,33 @@ class FingerprintPermission(models.Model):
     @api.model
     def _get_hospital_selection(self):
         """Get list of hospitals for selection dropdown using ORM"""
-        hospitals = self.env['feeding.hospital'].search([], order='hospital_name_ar')
+        hospitals = self.env['feeding.hospital.sector'].search([], order='hospital_name_ar')
         return [
             (str(h.id), h.hospital_name_ar or h.hospital_name_en or f'Hospital {h.id}')
             for h in hospitals
         ]
+    
+    @api.depends('hospital_id')
+    def _compute_available_employees(self):
+        """Compute employees who have fingerprint logs in the selected hospital"""
+        FingerprintLog = self.env['feeding.fingerprint.log']
+        Employee = self.env['feeding.employee']
+        
+        for record in self:
+            if record.hospital_id:
+                # Get distinct badge_numbers from fingerprint logs using ORM
+                log_groups = FingerprintLog.read_group(
+                    domain=[('hospital_id', '=', record.hospital_id)],
+                    fields=['badge_number'],
+                    groupby=['badge_number']
+                )
+                badge_numbers = [g['badge_number'] for g in log_groups if g['badge_number']]
+                
+                # Find employees with these badge numbers
+                employees = Employee.search([('badge_number', 'in', badge_numbers)])
+                record.available_employee_ids = employees
+            else:
+                record.available_employee_ids = Employee.browse()
     
     @api.onchange('hospital_id_selection')
     def _onchange_hospital_id_selection(self):

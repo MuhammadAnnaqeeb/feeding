@@ -26,6 +26,7 @@
     'data': [
         # Security first
         'security/groups.xml',
+        'security/feeding_groups.xml',
         'security/ir.model.access.csv',
         'security/fingerprint_security.xml',
         # Views - base models
@@ -33,12 +34,17 @@
         'views/hospital_views.xml',
         'views/hospital_sector_views.xml',
         'views/employee_views.xml',
-        # Views - operational models
+        # Views - fingerprint models
         'views/fingerprint_log_views.xml',
         'views/fingerprint_summary_views.xml',
         'views/fingerprint_permission_views.xml',
         'views/fingerprint_report_wizard_views.xml',
         'views/attendance_calculator_views.xml',
+        # Views - feeding models
+        'views/food_order_views.xml',
+        'views/order_permission_views.xml',
+        'views/roster_views.xml',
+        'views/roster_permission_views.xml',
         # Legacy views (to be removed after migration)
         'views/user_views.xml',
         # Reports

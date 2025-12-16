@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Food Order Views -->
+        
+        <!-- List View -->
+        <record id="view_food_order_list" model="ir.ui.view">
+            <field name="name">feeding.food.order.list</field>
+            <field name="model">feeding.food.order</field>
+            <field name="arch" type="xml">
+                <list string="Food Orders" create="true" edit="true" delete="false"
+                      decoration-success="state == 'confirmed'"
+                      decoration-warning="state == 'ordered'"
+                      decoration-danger="state == 'cancelled'">
+                    <field name="order_date"/>
+                    <field name="employee_id"/>
+                    <field name="hospital_sector_id" optional="show"/>
+                    <field name="shift_type"/>
+                    <field name="meal_type"/>
+                    <field name="meal_price" optional="hide"/>
+                    <field name="is_eligible" widget="boolean"/>
+                    <field name="ordered_by_id"/>
+                    <field name="state" widget="badge"/>
+                </list>
+            </field>
+        </record>
+        
+        <!-- Form View -->
+        <record id="view_food_order_form" model="ir.ui.view">
+            <field name="name">feeding.food.order.form</field>
+            <field name="model">feeding.food.order</field>
+            <field name="arch" type="xml">
+                <form string="Food Order">
+                    <header>
+                        <button name="action_confirm" string="Confirm" 
+                                type="object" class="btn-primary"
+                                invisible="state != 'ordered'"
+                                groups="feeding.group_cooking_admin"/>
+                        <button name="action_cancel" string="Cancel" 
+                                type="object" class="btn-secondary"
+                                invisible="state in ('cancelled', 'confirmed')"/>
+                        <button name="action_reset_draft" string="Reset to Draft"
+                                type="object" class="btn-secondary"
+                                invisible="state != 'cancelled'"
+                                groups="feeding.group_cooking_admin"/>
+                        <field name="state" widget="statusbar" 
+                               statusbar_visible="ordered,confirmed"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="display_name" readonly="1"/>
+                            </h1>
+                        </div>
+                        
+                        <group>
+                            <group string="Order Details">
+                                <field name="employee_id"/>
+                                <field name="hospital_sector_id" readonly="1"/>
+                                <field name="order_date"/>
+                                <field name="shift_type"/>
+                            </group>
+                            <group string="Meal Info">
+                                <field name="meal_type"/>
+                                <field name="meal_price"/>
+                                <field name="ordered_by_id" readonly="1"/>
+                                <field name="order_datetime" readonly="1"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Eligibility" groups="feeding.group_cooking_admin">
+                            <group>
+                                <field name="is_eligible"/>
+                                <field name="exception_class" 
+                                       invisible="is_eligible"/>
+                            </group>
+                            <group>
+                                <field name="eligibility_reason"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Confirmation" invisible="state != 'confirmed'">
+                            <field name="confirmed_by_id" readonly="1"/>
+                            <field name="confirmed_datetime" readonly="1"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <!-- Search View -->
+        <record id="view_food_order_search" model="ir.ui.view">
+            <field name="name">feeding.food.order.search</field>
+            <field name="model">feeding.food.order</field>
+            <field name="arch" type="xml">
+                <search string="Search Orders">
+                    <field name="employee_id"/>
+                    <field name="hospital_sector_id"/>
+                    <field name="order_date"/>
+                    <separator/>
+                    <filter name="today" string="Today" 
+                            domain="[('order_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter name="day_shift" string="Day Shift" 
+                            domain="[('shift_type', '=', 'day')]"/>
+                    <filter name="night_shift" string="Night Shift" 
+                            domain="[('shift_type', '=', 'night')]"/>
+                    <separator/>
+                    <filter name="ordered" string="Pending" 
+                            domain="[('state', '=', 'ordered')]"/>
+                    <filter name="confirmed" string="Confirmed" 
+                            domain="[('state', '=', 'confirmed')]"/>
+                    <filter name="cancelled" string="Cancelled" 
+                            domain="[('state', '=', 'cancelled')]"/>
+                    <separator/>
+                    <filter name="eligible" string="Eligible" 
+                            domain="[('is_eligible', '=', True)]"/>
+                    <filter name="not_eligible" string="Not Eligible" 
+                            domain="[('is_eligible', '=', False)]"/>
+                    <group expand="0" string="Group By">
+                        <filter name="group_date" string="Date" 
+                                context="{'group_by': 'order_date'}"/>
+                        <filter name="group_hospital" string="Hospital" 
+                                context="{'group_by': 'hospital_sector_id'}"/>
+                        <filter name="group_shift" string="Shift" 
+                                context="{'group_by': 'shift_type'}"/>
+                        <filter name="group_meal" string="Meal Type" 
+                                context="{'group_by': 'meal_type'}"/>
+                        <filter name="group_state" string="Status" 
+                                context="{'group_by': 'state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+        
+        <!-- Action -->
+        <record id="action_food_order" model="ir.actions.act_window">
+            <field name="name">Food Orders</field>
+            <field name="res_model">feeding.food.order</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'search_default_today': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create a food order
+                </p>
+                <p>
+                    Order meals for employees based on their shift.
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -83,6 +83,46 @@
               action="action_feeding_attendance_calculator"
               sequence="50"/>
 
+    <!-- Feeding Management Submenu -->
+    <menuitem id="menu_feeding_management"
+              name="Meal Orders"
+              parent="menu_feeding_root"
+              sequence="60"/>
+
+    <menuitem id="menu_food_orders"
+              name="Food Orders"
+              parent="menu_feeding_management"
+              action="action_food_order"
+              groups="feeding.group_ordering_user,feeding.group_cooking_admin,base.group_system"
+              sequence="10"/>
+
+    <menuitem id="menu_order_permissions"
+              name="Order Permissions"
+              parent="menu_feeding_management"
+              action="action_order_permission"
+              groups="feeding.group_ordering_admin,base.group_system"
+              sequence="20"/>
+
+    <!-- Roster Submenu -->
+    <menuitem id="menu_roster_management"
+              name="Duty Roster"
+              parent="menu_feeding_root"
+              sequence="70"/>
+
+    <menuitem id="menu_roster"
+              name="Roster Entries"
+              parent="menu_roster_management"
+              action="action_roster"
+              groups="feeding.group_roster_entry,feeding.group_roster_admin,base.group_system"
+              sequence="10"/>
+
+    <menuitem id="menu_roster_permissions"
+              name="Roster Permissions"
+              parent="menu_roster_management"
+              action="action_roster_permission"
+              groups="feeding.group_roster_admin,base.group_system"
+              sequence="20"/>
+
     <!-- Configuration Menu -->
     <menuitem id="menu_feeding_configuration"
               name="Configuration"

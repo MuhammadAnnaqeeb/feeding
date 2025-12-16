@@ -1,107 +1,191 @@
+# -*- coding: utf-8 -*-
+"""
+Fingerprint Summary - generates summaries on the fly from fingerprint logs.
+No longer depends on FDW view.
+"""
 from odoo import models, fields, api
-import time
+from datetime import datetime, timedelta
 import logging
 
 _logger = logging.getLogger(__name__)
 
-# FDW query time threshold in seconds - queries taking longer than this will trigger a warning
-FDW_SLOW_QUERY_THRESHOLD = 5.0
 
-
-class FingerprintSummary(models.Model):
+class FingerprintSummary(models.TransientModel):
+    """
+    Transient model that computes fingerprint summaries on the fly.
+    Used for PDF reports and views - data is not stored permanently.
+    """
     _name = 'feeding.fingerprint.summary'
-    _description = 'Fingerprint Summary'
-    # FDW configuration removed - Odoo now creates/manages this table
-    # FDW view 'v_fingerprint_summary_odoo' kept for ETL reference
-    # TODO: Calculate summary on the fly from fingerprint logs
-    _order = 'hospital_id asc'
+    _description = 'Fingerprint Summary (Computed On-the-Fly)'
+    _order = 'date_only desc, person_name'
     
-    
-    hospital_id = fields.Integer(string='Hospital ID') 
+    # Fields for summary display
+    hospital_id = fields.Integer(string='Hospital ID')
+    hospital_sector_id = fields.Many2one('feeding.hospital.sector', string='Hospital Sector')
     badge_number = fields.Char(string='Badge Number')
     person_name = fields.Char(string='Person Name')
-    check_times = fields.Char(string='Check Times')
     national_id = fields.Char(string='National ID')
-    hospital_name_en = fields.Char(string='Hospital Name English')
-    hospital_name_ar = fields.Char(string = 'Hospital Name Arabic')
-    verify_code = fields.Char(string = 'Verify Code')
-    verification_method = fields.Char(string = 'Verification Method')
     date_only = fields.Date(string='Date')
-
+    check_times = fields.Char(string='Check Times', help='Comma-separated list of check times')
+    first_check_in = fields.Datetime(string='First Check-in')
+    last_check_out = fields.Datetime(string='Last Check-out')
+    total_hours = fields.Float(string='Total Hours')
+    check_count = fields.Integer(string='Check Count')
     
-    
-    # Computed fields
-    
-    
-    
+    # Hospital info
+    hospital_name_en = fields.Char(string='Hospital Name (English)')
+    hospital_name_ar = fields.Char(string='Hospital Name (Arabic)')
     
     @api.model
-    def search(self, domain, offset=0, limit=None, order=None, count=False):
+    def generate_summary(self, hospital_ids=None, employee_ids=None, 
+                         date_from=None, date_to=None, badge_numbers=None):
         """
-        Override search to apply performance optimizations
-        This affects ALL queries to this model
+        Generate fingerprint summaries on the fly from fingerprint logs.
         
-        WARNING: This model uses a Foreign Data Wrapper (FDW) to query remote MSSQL data.
-        If the FDW connection is slow or times out, queries may return empty results,
-        which can cause blank/white PDF reports.
+        Args:
+            hospital_ids: List of hospital IDs to filter (optional)
+            employee_ids: List of employee IDs to filter (optional)
+            date_from: Start date (optional, defaults to today)
+            date_to: End date (optional, defaults to today)
+            badge_numbers: List of badge numbers to filter (optional)
+            
+        Returns:
+            List of summary dictionaries for report generation
         """
-        base_domain = domain or []
+        FingerprintLog = self.env['feeding.fingerprint.log']
         
-        # Add performance constraints to ALL queries
-        optimized_domain = base_domain #+ [
-            # Only query records from last 30 days
-            #('create_date', '>=', fields.Date.add(fields.Date.today(), days=-30))
-        #]
+        # Default to today if no dates provided
+        if not date_from:
+            date_from = fields.Date.today()
+        if not date_to:
+            date_to = fields.Date.today()
         
-        # Enforce reasonable limits
-        if not count and (limit is None or limit > 1000):
-            safe_limit = min(limit or 1000, 1000)
-        else:
-            safe_limit = limit
+        # Build domain for fingerprint logs
+        domain = [
+            ('check_time', '>=', datetime.combine(date_from, datetime.min.time())),
+            ('check_time', '<=', datetime.combine(date_to, datetime.max.time())),
+        ]
         
-        # Measure FDW query time to detect slow connections
-        start_time = time.time()
+        if hospital_ids:
+            domain.append(('hospital_id', 'in', hospital_ids))
         
-        if count:
-            result = super().search_count(optimized_domain)
-        else:
-            result = super().search(
-                optimized_domain,
-                offset=offset,
-                limit=safe_limit,
-                order=order
-            )
+        if badge_numbers:
+            domain.append(('badge_number', 'in', badge_numbers))
         
-        elapsed_time = time.time() - start_time
+        # Fetch all matching logs
+        logs = FingerprintLog.search(domain, order='badge_number, check_time')
         
-        # Log warning if FDW query took too long
-        if elapsed_time > FDW_SLOW_QUERY_THRESHOLD:
-            _logger.warning(
-                "SLOW FDW QUERY WARNING: Fingerprint summary query took %.2f seconds "
-                "(threshold: %.2f seconds). Domain: %s. "
-                "This may cause blank PDF reports if the connection times out. "
-                "Consider checking the MSSQL FDW connection or using the local "
-                "'fingerprint_summary' table generated by SQL job instead.",
-                elapsed_time,
-                FDW_SLOW_QUERY_THRESHOLD,
-                optimized_domain
-            )
-        else:
-            _logger.debug(
-                "FDW Query completed in %.2f seconds. Domain: %s",
-                elapsed_time,
-                optimized_domain
-            )
+        if not logs:
+            _logger.warning(f"No fingerprint logs found for domain: {domain}")
+            return []
         
-        # Log if query returned no results (potential FDW issue)
-        if not count and not result:
-            _logger.warning(
-                "FDW EMPTY RESULT WARNING: Fingerprint summary query returned no records. "
-                "Domain: %s. Query time: %.2f seconds. "
-                "This will cause a blank/white PDF report. "
-                "Check if the FDW connection is working properly.",
-                optimized_domain,
-                elapsed_time
-            )
+        # Group logs by (hospital_id, badge_number, date)
+        summaries = {}
+        for log in logs:
+            date_key = log.check_time.date() if log.check_time else None
+            if not date_key:
+                continue
+                
+            key = (log.hospital_id, log.badge_number, date_key)
+            
+            if key not in summaries:
+                summaries[key] = {
+                    'hospital_id': log.hospital_id,
+                    'badge_number': log.badge_number,
+                    'person_name': log.person_name,
+                    'national_id': log.national_id,
+                    'date_only': date_key,
+                    'check_times_list': [],
+                    'first_check_in': log.check_time,
+                    'last_check_out': log.check_time,
+                }
+            
+            summary = summaries[key]
+            
+            # Collect check times
+            time_str = log.check_time.strftime('%H:%M') if log.check_time else ''
+            if time_str:
+                summary['check_times_list'].append(time_str)
+            
+            # Track first/last times
+            if log.check_time < summary['first_check_in']:
+                summary['first_check_in'] = log.check_time
+            if log.check_time > summary['last_check_out']:
+                summary['last_check_out'] = log.check_time
         
+        # Process summaries and create result list
+        result = []
+        for key, summary in summaries.items():
+            # Calculate total hours
+            if summary['first_check_in'] and summary['last_check_out']:
+                delta = summary['last_check_out'] - summary['first_check_in']
+                total_hours = delta.total_seconds() / 3600
+            else:
+                total_hours = 0.0
+            
+            # Format check times as comma-separated string
+            check_times = ', '.join(sorted(set(summary['check_times_list'])))
+            
+            # Get hospital info
+            hospital_name_ar = ''
+            hospital_name_en = ''
+            if summary['hospital_id']:
+                hospital_sector = self.env['feeding.hospital.sector'].browse(summary['hospital_id'])
+                if hospital_sector.exists():
+                    hospital_name_ar = hospital_sector.hospital_name_ar or ''
+                    hospital_name_en = hospital_sector.hospital_name_en or ''
+            
+            result.append({
+                'hospital_id': summary['hospital_id'],
+                'badge_number': summary['badge_number'],
+                'person_name': summary['person_name'],
+                'national_id': summary['national_id'],
+                'date_only': summary['date_only'],
+                'check_times': check_times,
+                'first_check_in': summary['first_check_in'],
+                'last_check_out': summary['last_check_out'],
+                'total_hours': total_hours,
+                'check_count': len(summary['check_times_list']),
+                'hospital_name_ar': hospital_name_ar,
+                'hospital_name_en': hospital_name_en,
+            })
+        
+        # Sort by date and name
+        result.sort(key=lambda x: (x['date_only'], x['person_name'] or ''))
+        
+        _logger.info(f"Generated {len(result)} fingerprint summaries")
         return result
+    
+    @api.model
+    def generate_summary_for_report(self, hospital_id, badge_numbers, date_from, date_to):
+        """
+        Convenience method for PDF report generation.
+        Returns transient records that can be used by QWeb templates.
+        """
+        summary_data = self.generate_summary(
+            hospital_ids=[hospital_id] if hospital_id else None,
+            badge_numbers=badge_numbers,
+            date_from=date_from,
+            date_to=date_to,
+        )
+        
+        # Create transient records for the template
+        records = self.env['feeding.fingerprint.summary']
+        for data in summary_data:
+            record = self.create({
+                'hospital_id': data['hospital_id'],
+                'badge_number': data['badge_number'],
+                'person_name': data['person_name'],
+                'national_id': data['national_id'],
+                'date_only': data['date_only'],
+                'check_times': data['check_times'],
+                'first_check_in': data['first_check_in'],
+                'last_check_out': data['last_check_out'],
+                'total_hours': data['total_hours'],
+                'check_count': data['check_count'],
+                'hospital_name_ar': data.get('hospital_name_ar', ''),
+                'hospital_name_en': data.get('hospital_name_en', ''),
+            })
+            records += record
+        
+        return records

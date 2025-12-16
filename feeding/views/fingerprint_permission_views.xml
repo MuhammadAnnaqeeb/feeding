@@ -41,7 +41,8 @@
                         
                         <notebook invisible="all_employees">
                             <page string="Employees" name="employees">
-                                <field name="employee_ids"/>
+                                <field name="available_employee_ids" invisible="1"/>
+                                <field name="employee_ids" domain="[('id', 'in', available_employee_ids)]"/>
                             </page>
                         </notebook>
                         <group>

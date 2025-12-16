@@ -14,8 +14,6 @@
                 <field name="hospital_name_en"/>
                 <field name="hospital_name_ar"/>
                 <field name="national_id"/>
-                <field name="verify_code"/>
-                <field name="verification_method"/>
             </list>
         </field>
     </record>
