@@ -87,11 +87,20 @@ def sync_table(conn, source_table, config):
         update_set = ', '.join([f'{c} = EXCLUDED.{c}' for c in all_columns])
         
         # Build select columns - use default values for columns not in source
+        # Build select columns - use default values for columns not in source
+        select_cols = []
+        for col in columns:
+            if col == 'person_name':
+                 # Apply encoding fix for person_name
+                 # Use WIN1256 (CP1256) -> UTF8 conversion
+                 select_cols.append("CASE WHEN person_name IS NOT NULL THEN convert_from(convert_to(person_name, 'WIN1256'), 'UTF8') ELSE person_name END")
+            else:
+                 select_cols.append(col)
+
         if default_values:
-            select_cols = columns + [f'{v} AS {k}' for k, v in default_values.items()]
-            select_cols_str = ', '.join(select_cols)
-        else:
-            select_cols_str = ', '.join(columns)
+            select_cols.extend([f'{v} AS {k}' for k, v in default_values.items()])
+            
+        select_cols_str = ', '.join(select_cols)
         
         if dedup_query:
             # Use custom dedup query for tables with duplicates
