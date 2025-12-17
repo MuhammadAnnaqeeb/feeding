@@ -35,6 +35,7 @@ class FingerprintSummary(models.TransientModel):
     # Hospital info
     hospital_name_en = fields.Char(string='Hospital Name (English)')
     hospital_name_ar = fields.Char(string='Hospital Name (Arabic)')
+    verification_methods = fields.Char(string='Verification Methods')
     
     @api.model
     def generate_summary(self, hospital_ids=None, employee_ids=None, 
@@ -97,10 +98,16 @@ class FingerprintSummary(models.TransientModel):
                     'date_only': date_key,
                     'check_times_list': [],
                     'first_check_in': log.check_time,
+                    'first_check_in': log.check_time,
                     'last_check_out': log.check_time,
+                    'verify_codes': set(),
                 }
             
             summary = summaries[key]
+            
+            # Collect verify code
+            if log.verify_code:
+                summary['verify_codes'].add(log.verify_code)
             
             # Collect check times
             time_str = log.check_time.strftime('%H:%M') if log.check_time else ''
@@ -135,6 +142,18 @@ class FingerprintSummary(models.TransientModel):
                     hospital_name_ar = hospital_sector.hospital_name_ar or ''
                     hospital_name_en = hospital_sector.hospital_name_en or ''
             
+            # Process verification codes
+            ver_methods = set()
+            for code in summary['verify_codes']:
+                if code == 15:
+                    ver_methods.add('بصمة وجه')
+                elif code == 1:
+                    ver_methods.add('بصمة أصبع')
+                else:
+                    ver_methods.add('بصمة أخرى')
+            
+            verification_methods_str = ' - '.join(sorted(ver_methods))
+            
             result.append({
                 'hospital_id': summary['hospital_id'],
                 'badge_number': summary['badge_number'],
@@ -147,7 +166,9 @@ class FingerprintSummary(models.TransientModel):
                 'total_hours': total_hours,
                 'check_count': len(summary['check_times_list']),
                 'hospital_name_ar': hospital_name_ar,
+                'hospital_name_ar': hospital_name_ar,
                 'hospital_name_en': hospital_name_en,
+                'verification_methods': verification_methods_str,
             })
         
         # Sort by date and name
@@ -184,7 +205,9 @@ class FingerprintSummary(models.TransientModel):
                 'total_hours': data['total_hours'],
                 'check_count': data['check_count'],
                 'hospital_name_ar': data.get('hospital_name_ar', ''),
+                'hospital_name_ar': data.get('hospital_name_ar', ''),
                 'hospital_name_en': data.get('hospital_name_en', ''),
+                'verification_methods': data.get('verification_methods', ''),
             })
             records += record
         

@@ -36,6 +36,7 @@ class FingerprintLog(models.Model):
     created_at = fields.Datetime(string='Created At', default=fields.Datetime.now,index=True)
     updated_at = fields.Datetime(string='Updated At',index=True)
     national_id = fields.Char(string='National ID',index=True)
+    verify_code = fields.Integer(string='Verification Code', index=True)
 
     
     # Computed fields

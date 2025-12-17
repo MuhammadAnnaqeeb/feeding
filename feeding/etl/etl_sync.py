@@ -27,7 +27,7 @@ TABLE_MAPPINGS = {
         'target': 'feeding_fingerprint_log',
         'pk': 'id',
         'columns': ['hospital_id', 'badge_number', 'person_name', 'check_time', 
-                   'check_type', 'device_sn', 'created_at'],
+                   'check_type', 'device_sn', 'created_at', 'verify_code'],
         'distinct': False,
         'dedup_query': None,
         'default_values': {},

@@ -14,6 +14,7 @@
                 <field name="hospital_name_en"/>
                 <field name="hospital_name_ar"/>
                 <field name="national_id"/>
+                <field name="verification_methods"/>
             </list>
         </field>
     </record>
@@ -34,6 +35,7 @@
                         <group>
                             <field name="badge_number"/>
                             <field name="person_name"/>
+                            <field name="verification_methods"/>
                         </group>
                         <group>
                             <field name="check_times"/>

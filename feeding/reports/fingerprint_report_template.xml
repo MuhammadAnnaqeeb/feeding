@@ -4,65 +4,67 @@
         <!-- Fingerprint Attendance Report Template -->
         <template id="fingerprint_report_template">
             <t t-call="web.html_container">
-                <t t-set="data_dict" t-value="data or {}"/>
-                <div class="page" style="direction: rtl; text-align: right; font-family: 'Amiri', 'Noto Naskh Arabic', Arial, sans-serif;">
-                    <!-- Header -->
-                    <div class="row mb-4">
-                        <div class="col-12">
-                            <h2 class="text-center">تقرير بصمات الحضور</h2>
-                            <h3 class="text-center" t-esc="data_dict.get('hospital_name', '')"/>
+                <t t-call="web.basic_layout">
+                    <t t-set="data_dict" t-value="data or {}"/>
+                    <div class="page" style="direction: rtl; text-align: right; font-family: 'Amiri', 'Noto Naskh Arabic', Arial, sans-serif;">
+                        <!-- Header -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h2 class="text-center">تقرير بصمات الحضور</h2>
+                                <h3 class="text-center" t-esc="data_dict.get('hospital_name', '')"/>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <!-- Report Info -->
-                    <div class="row mb-4">
-                        <div class="col-6">
-                            <p><strong>طُبع بواسطة:</strong> <span t-esc="data_dict.get('printed_by', '')"/></p>
-                            <p><strong>تاريخ الطباعة:</strong> <span t-esc="data_dict.get('printed_on', '')"/></p>
+                        
+                        <!-- Report Info -->
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <p><strong>طُبع بواسطة:</strong> <span t-esc="data_dict.get('printed_by', '')"/></p>
+                                <p><strong>تاريخ الطباعة:</strong> <span t-esc="data_dict.get('printed_on', '')"/></p>
+                            </div>
+                            <div class="col-6">
+                                <p><strong>من تاريخ:</strong> <span t-esc="data_dict.get('date_from', '')"/></p>
+                                <p><strong>إلى تاريخ:</strong> <span t-esc="data_dict.get('date_to', '')"/></p>
+                            </div>
                         </div>
-                        <div class="col-6">
-                            <p><strong>من تاريخ:</strong> <span t-esc="data_dict.get('date_from', '')"/></p>
-                            <p><strong>إلى تاريخ:</strong> <span t-esc="data_dict.get('date_to', '')"/></p>
-                        </div>
-                    </div>
-                    
-                    <hr/>
-                    
-                    <!-- Data Table -->
-                    <table class="table table-bordered table-sm">
-                        <thead style="background-color: #f0f0f0;">
-                            <tr>
-                                <th style="width: 5%;">م</th>
-                                <th style="width: 12%;">الرقم الكودي</th>
-                                <th style="width: 25%;">الاسم</th>
-                                <th style="width: 10%;">التاريخ</th>
-                                <th style="width: 35%;">أوقات البصمة</th>
-                                <th style="width: 13%;">الإجمالي</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <t t-set="row_num" t-value="0"/>
-                            <t t-foreach="data_dict.get('summary_data', [])" t-as="line">
-                                <t t-set="row_num" t-value="row_num + 1"/>
+                        
+                        <hr/>
+                        
+                        <!-- Data Table -->
+                        <table class="table table-bordered table-sm">
+                            <thead style="background-color: #f0f0f0;">
                                 <tr>
-                                    <td><t t-esc="row_num"/></td>
-                                    <td><t t-esc="line.get('badge_number', '')"/></td>
-                                    <td><t t-esc="line.get('person_name', '')"/></td>
-                                    <td><t t-esc="line.get('date_only', '')"/></td>
-                                    <td><t t-esc="line.get('check_times', '')"/></td>
-                                    <td><t t-esc="'%.2f' % line.get('total_hours', 0)"/> ساعة</td>
+                                    <th style="width: 5%;">م</th>
+                                    <th style="width: 12%;">الرقم الكودي</th>
+                                    <th style="width: 25%;">الاسم</th>
+                                    <th style="width: 10%;">التاريخ</th>
+                                    <th style="width: 35%;">أوقات البصمة</th>
+                                    <th style="width: 13%;">كود التأكد</th>
                                 </tr>
-                            </t>
-                        </tbody>
-                    </table>
-                    
-                    <!-- Footer -->
-                    <div class="row mt-4">
-                        <div class="col-12 text-center">
-                            <p><small>إجمالي السجلات: <t t-esc="len(data_dict.get('summary_data', []))"/></small></p>
+                            </thead>
+                            <tbody>
+                                <t t-set="row_num" t-value="0"/>
+                                <t t-foreach="data_dict.get('summary_data', [])" t-as="line">
+                                    <t t-set="row_num" t-value="row_num + 1"/>
+                                    <tr>
+                                        <td><t t-esc="row_num"/></td>
+                                        <td><t t-esc="line.get('badge_number', '')"/></td>
+                                        <td><t t-esc="line.get('person_name', '')"/></td>
+                                        <td><t t-esc="line.get('date_only', '')"/></td>
+                                        <td><t t-esc="line.get('check_times', '')"/></td>
+                                        <td><t t-esc="line.get('verification_methods', '')"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        
+                        <!-- Footer -->
+                        <div class="row mt-4">
+                            <div class="col-12 text-center">
+                                <p><small>إجمالي السجلات: <t t-esc="len(data_dict.get('summary_data', []))"/></small></p>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </t>
             </t>
         </template>
     </data>
