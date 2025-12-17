@@ -12,6 +12,7 @@ from . import fingerprint_log
 from . import fingerprint_summary
 from . import fingerprint_permission
 from . import fingerprint_report_wizard
+from . import fingerprint_report_abstract
 from . import fingerprint_report_line
 from . import attendance_calculator
 from . import res_users
