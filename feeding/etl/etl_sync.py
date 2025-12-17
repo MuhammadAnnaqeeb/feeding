@@ -90,11 +90,6 @@ def sync_table(conn, source_table, config):
         # Build select columns - use default values for columns not in source
         select_cols = []
         for col in columns:
-            if col == 'person_name':
-                 # Apply encoding fix for person_name
-                 # Use WIN1256 (CP1256) -> UTF8 conversion
-                 select_cols.append("CASE WHEN person_name IS NOT NULL THEN convert_from(convert_to(person_name, 'WIN1256'), 'UTF8') ELSE person_name END")
-            else:
                  select_cols.append(col)
 
         if default_values:
