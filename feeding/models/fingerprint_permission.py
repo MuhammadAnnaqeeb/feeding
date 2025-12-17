@@ -192,31 +192,6 @@ class FingerprintPermission(models.Model):
         
         return bool(specific_perm)
     
-    @api.model
-    def get_allowed_employees(self, user_id, hospital_id):
-        """
-        Get list of badge numbers a user can view in a hospital
-        """
-        # Check for all employees permission
-        all_employees_perm = self.search([
-            ('user_id', '=', user_id),
-            ('hospital_id', '=', hospital_id),
-            ('all_employees', '=', True),
-            ('active', '=', True)
-        ], limit=1)
-        
-        if all_employees_perm:
-            return 'all'
-        
-        # Get specific employee permissions
-        perms = self.search([
-            ('user_id', '=', user_id),
-            ('hospital_id', '=', hospital_id),
-            ('all_employees', '=', False),
-            ('active', '=', True)
-        ])
-        
-        return perms.mapped('employee_ids.badge_number')
     
     @api.model
     def get_allowed_hospitals(self, user_id):
@@ -235,3 +210,77 @@ class FingerprintPermission(models.Model):
         ])
         
         return list(set(permissions.mapped('hospital_id')))
+
+    @api.model
+    def get_user_hospitals_with_full_access(self, user_id):
+        """
+        Get hospital IDs where user has 'all_employees' permission
+        """
+        permissions = self.search([
+            ('user_id', '=', user_id),
+            ('all_employees', '=', True),
+            ('active', '=', True)
+        ])
+        return list(set(permissions.mapped('hospital_id')))
+    
+    @api.model
+    def get_all_employee_ids_for_user(self, user_id):
+        """
+        Get all employee IDs a user can view across all hospitals
+        
+        Returns:
+            List of employee IDs
+        """
+        employee_ids = []
+        
+        # Get all permissions for the user
+        permissions = self.search([
+            ('user_id', '=', user_id),
+            ('active', '=', True)
+        ])
+        
+        for perm in permissions:
+            if perm.all_employees:
+                # Get all employees in the hospital
+                hospital_employees = self.env['feeding.employee'].search([
+                    ('hospital_id', '=', perm.hospital_id)
+                ])
+                employee_ids.extend(hospital_employees.ids)
+            elif perm.employee_ids:
+                employee_ids.extend(perm.employee_ids.ids)
+        
+        return list(set(employee_ids))
+    
+    @api.model
+    def get_allowed_employees(self, user_id, hospital_id=False):
+        """
+        Enhanced version that handles hospital filtering
+        
+        Args:
+            user_id: User ID
+            hospital_id: Hospital ID or False for all hospitals
+            
+        Returns:
+            'all' if user has all employees permission, 
+            else list of badge numbers
+        """
+        domain = [
+            ('user_id', '=', user_id),
+            ('active', '=', True)
+        ]
+        
+        if hospital_id:
+            domain.append(('hospital_id', '=', hospital_id))
+        
+        permissions = self.search(domain)
+        
+        # Check if any permission has all_employees
+        if any(p.all_employees for p in permissions):
+            return 'all'
+        
+        # Collect all allowed badge numbers
+        badge_numbers = []
+        for perm in permissions:
+            badge_numbers.extend(perm.employee_ids.mapped('badge_number'))
+        
+        return list(set(badge_numbers))

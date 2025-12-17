@@ -14,7 +14,7 @@ from . import fingerprint_permission
 from . import fingerprint_report_wizard
 from . import fingerprint_report_line
 from . import attendance_calculator
-
+from . import res_users
 # Feeding models
 from . import food_order
 from . import order_permission
