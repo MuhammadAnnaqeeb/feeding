@@ -81,3 +81,26 @@ class ResUsers(models.Model):
         ])
         
         return permissions.mapped('hospital_id')
+
+    def get_fingerprint_badge_numbers(self):
+        """
+        Return list of badge numbers that this user can view.
+        Used by ir.rules to filter fingerprint logs and employees by badge_number
+        instead of employee_id (which may be NULL from ETL data).
+        """
+        self.ensure_one()
+        
+        # If user is fingerprint admin, return all badge numbers
+        if self.has_group('feeding.group_fingerprint_admin'):
+            return self.env['feeding.employee'].search([]).mapped('badge_number')
+        
+        badge_numbers = []
+        
+        Permission = self.env['feeding.fingerprint.permission']
+        permissions = Permission.search([('user_id', '=', self.id)])
+        
+        for perm in permissions:
+            if perm.employee_ids:
+                badge_numbers.extend(perm.employee_ids.mapped('badge_number'))
+        
+        return list(set(badge_numbers))

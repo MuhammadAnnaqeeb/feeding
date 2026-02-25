@@ -12,7 +12,7 @@
             <field name="groups" eval="[(4, ref('feeding.group_fingerprint_viewer'))]"/>
             <field name="domain_force">
                 ['|',
-                    ('id', 'in', user.get_fingerprint_employee_ids()),
+                    ('badge_number', 'in', user.get_fingerprint_badge_numbers()),
                     ('hospital_ids', 'in', user.get_fingerprint_hospitals_full_access())
                 ]
             </field>
@@ -29,7 +29,7 @@
             <field name="groups" eval="[(4, ref('feeding.group_fingerprint_viewer'))]"/>
             <field name="domain_force">
                 ['|',
-                    ('employee_id', 'in', user.get_fingerprint_employee_ids()),
+                    ('badge_number', 'in', user.get_fingerprint_badge_numbers()),
                     ('hospital_id', 'in', user.get_fingerprint_hospitals_full_access())
                 ]
             </field>
