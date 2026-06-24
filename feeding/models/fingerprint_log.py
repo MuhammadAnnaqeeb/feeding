@@ -83,8 +83,8 @@ class FingerprintLog(models.Model):
         #]
         
         # Enforce reasonable limits
-        if not count and (limit is None or limit > 1000):
-            safe_limit = min(limit or 1000, 1000)
+        if not count and (limit is None or limit > 2000):
+            safe_limit = min(limit or 2000, 2000)
         else:
             safe_limit = limit
             
